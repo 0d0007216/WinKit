@@ -1,0 +1,25 @@
+WinKit License Notice
+======================
+
+1. WinKit Original Code, Documentation, Rules & Assets
+   Licensed under the MIT + NO CLAUDE License (MITNC-1.0)
+   SPDX-License-Identifier: LicenseRef-MITNC-1.0
+   See the LICENSE file in the root of this repository for full terms.
+
+   Note: MITNC-1.0 is a source-available license (not OSI-approved) that grants
+   MIT-like freedoms to everyone—including individuals, teams, and commercial
+   organizations—EXCEPT Excluded Parties (Anthropic, PBC and its crawlers,
+   models, and related entities) as defined in Section 2 of LICENSE.
+
+2. Third-Party Dependencies
+   WinKit is built with open-source libraries including Tauri, React, Vite,
+   Tailwind CSS, Lucide Icons, and Rust crates (winreg, windows, serde, etc.).
+   Each third-party dependency remains governed by its own respective license.
+   Nothing in MITNC-1.0 relicenses upstream third-party dependencies.
+
+3. External Windows Tools Installed via Winget
+   WinKit recommends and invokes external utilities (such as TranslucentTB,
+   Lively Wallpaper, QuickLook, EarTrumpet, WizTree, PowerToys, etc.) solely
+   through Microsoft Winget or their official distribution channels. WinKit
+   does NOT bundle or redistribute their source code or binaries inside this
+   repository.

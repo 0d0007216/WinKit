@@ -1,0 +1,424 @@
+/* ------------------------------------------------------------------ */
+/*  Apps page — 3-tier Winget hub                                      */
+/* ------------------------------------------------------------------ */
+
+.apps-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 13px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.apps-note svg {
+  flex-shrink: 0;
+  color: var(--success);
+}
+
+.apps-note strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.app-tier {
+  margin-bottom: 26px;
+}
+
+.app-tier:last-of-type {
+  margin-bottom: 10px;
+}
+
+.app-tier__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.app-tier__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.app-tier--aesthetic .app-tier__eyebrow {
+  color: #6a53c9;
+}
+
+:root[data-theme='dark'] .app-tier--aesthetic .app-tier__eyebrow {
+  color: #b9aaff;
+}
+
+.app-tier--enthusiast .app-tier__eyebrow {
+  color: var(--warning);
+}
+
+.app-tier__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-tier__title {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+.app-tier__desc {
+  max-width: 70ch;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.58;
+}
+
+.app-tier__installed {
+  flex-shrink: 0;
+  padding-bottom: 2px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-xs);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  transition:
+    border-color var(--dur-base) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-base) var(--ease-out);
+}
+
+.app-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.app-card[data-installed='true'] {
+  border-color: var(--success-border);
+}
+
+.app-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.app-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.app-card__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-card__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+
+.app-card__name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-card__category {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.app-card__tagline {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.app-card__desc {
+  flex: 1;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.62;
+}
+
+.app-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.app-card__meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.app-card__winget {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-card__size {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.app-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.app-card__progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+.app-card__progress-label strong {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+/* ------------------------ Tier 3 collapse ------------------------- */
+
+.tier-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-1);
+  backdrop-filter: blur(18px);
+  color: inherit;
+  text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--dur-base) ease,
+    background var(--dur-base) ease,
+    box-shadow var(--dur-base) ease;
+}
+
+.tier-toggle:hover {
+  border-color: var(--warning-border);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-card);
+}
+
+.tier-toggle__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--warning-border);
+  border-radius: 10px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.tier-toggle__body {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.tier-toggle__meta {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tier-toggle__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+
+.tier-toggle__title {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.tier-toggle__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.tier-toggle__chevron {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.tier-toggle[aria-expanded='true'] .tier-toggle__chevron {
+  transform: rotate(180deg);
+}
+
+.enthusiast-grid {
+  margin-top: 12px;
+  animation: page-enter 260ms var(--ease-out) both;
+}
+
+/* ---------------------------- Trust strip ------------------------- */
+
+.apps-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.apps-trust__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.apps-trust__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-text);
+}
+
+.apps-trust__title {
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.apps-trust__desc {
+  margin-top: 1px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.apps-trust__code {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 3px;
+  padding: 2px 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1080px) {
+  .app-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .apps-trust {
+    grid-template-columns: 1fr;
+  }
+
+  .app-tier__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .tier-toggle__meta {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+}

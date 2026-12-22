@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './home.css';
+@import './plan.css';
+@import './optimize.css';
+@import './unattend.css';
+@import './beautify.css';
+@import './apps.css';
+@import './safety.css';
+@import './settings.css';
+
+/* Tailwind v4 theme bridge — utilities resolve to semantic runtime tokens. */
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-ink-disabled: var(--text-disabled);
+
+  --color-surface: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-inset: var(--surface-inset);
+  --color-muted: var(--surface-muted);
+
+  --color-line: var(--border-subtle);
+  --color-line-default: var(--border-default);
+  --color-line-strong: var(--border-strong);
+
+  --color-accent: var(--accent-text);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-hover: var(--accent-solid-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-accent-border: var(--accent-border);
+  --color-on-accent: var(--on-accent);
+
+  --color-ok: var(--success);
+  --color-ok-bg: var(--success-bg);
+  --color-warn: var(--warning);
+  --color-warn-bg: var(--warning-bg);
+  --color-bad: var(--danger);
+  --color-bad-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+
+  --radius-card: var(--radius-lg);
+  --radius-panel: var(--radius-xl);
+  --radius-control: var(--radius-sm);
+
+  --shadow-elevated: var(--shadow-card);
+  --shadow-floating: var(--shadow-pop);
+}

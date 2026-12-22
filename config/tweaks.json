@@ -1,0 +1,1446 @@
+{
+  "schemaVersion": 1,
+  "os": {
+    "name": "Windows 11",
+    "supportedBuilds": [
+      { "build": 22000, "release": "21H2" },
+      { "build": 22621, "release": "22H2" },
+      { "build": 22631, "release": "23H2" },
+      { "build": 26100, "release": "24H2" },
+      { "build": 26200, "release": "25H2" }
+    ]
+  },
+  "categories": [
+    {
+      "id": "privacy",
+      "name": "隐私与广告",
+      "description": "减少系统推广、广告追踪和诊断数据收集，让 Windows 11 更安静、更尊重隐私。"
+    },
+    {
+      "id": "explorer",
+      "name": "资源管理器与开始菜单",
+      "description": "调整文件资源管理器、右键菜单和开始菜单的常用选项，更符合日常使用习惯。"
+    },
+    {
+      "id": "taskbar",
+      "name": "任务栏",
+      "description": "自定义任务栏对齐方式、搜索框、任务视图和按钮合并方式，让桌面更顺手。"
+    },
+    {
+      "id": "performance",
+      "name": "性能与响应",
+      "description": "减少后台占用与动画开销，让系统操作更跟手；每一项都可以随时撤销。"
+    },
+    {
+      "id": "network",
+      "name": "网络与更新分发",
+      "description": "控制 Windows 更新的局域网点对点分发，并提供安全的网络排错小工具。"
+    },
+    {
+      "id": "storage",
+      "name": "存储空间",
+      "description": "安全释放 C 盘空间，包括休眠文件和已被取代的旧组件；不包含任何破坏性清理。"
+    },
+    {
+      "id": "input",
+      "name": "输入与外设",
+      "description": "优化键盘快捷键、菜单响应、剪贴板历史和鼠标手感。"
+    },
+    {
+      "id": "system",
+      "name": "系统与服务",
+      "description": "关闭用不到的后台服务并管理更新重启行为，兼顾稳定、安全和省心。"
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "disable-windows-consumer-features",
+      "title": "关闭 Windows 自带推荐与推广内容",
+      "summary": "不让系统自动推荐、安装商店应用或展示微软推广内容。",
+      "detail": "通过组策略关闭「Microsoft 消费者体验」和云优化内容，新装系统后不会再悄悄出现一堆推荐应用。它只影响系统推广，不会卸载你手动安装的软件，随时可以恢复。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableCloudOptimizedContent",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "Windows 11 家庭版对部分组策略的响应可能弱于专业版；本项只关闭系统推广，不会删除已经安装的应用。"
+    },
+    {
+      "id": "disable-content-delivery-suggestions",
+      "title": "关闭开始菜单和设置里的「猜你喜欢」",
+      "summary": "关掉系统自动推送的应用建议、使用提示和设置页推荐。",
+      "detail": "清理 ContentDeliveryManager 里的推荐开关，包括静默安装推荐应用、开始菜单建议、设置页面推荐和欢迎体验等。网上很多「关闭 Win11 广告」教程做的就是这件事，对系统稳定性没有影响。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "关闭后「设置」里部分「获取提示和建议」选项会变灰，这是正常现象；不会影响 Microsoft Store 正常更新已安装应用。"
+    },
+    {
+      "id": "prevent-silent-store-reinstall",
+      "title": "阻止商店预装应用与推广静默回装",
+      "summary": "补全 ContentDeliveryManager 与 CloudContent 策略开关，防止预装应用和 Spotlight 建议在更新后悄悄回来。",
+      "detail": "已有的「关闭开始菜单和设置里的猜你喜欢」已写入 SilentInstalledAppsEnabled、PreInstalledAppsEnabled 和 OemPreInstalledAppsEnabled；本项进一步关闭 PreInstalledAppsEverEnabled，并通过 CloudContent 策略禁用 SoftLanding 软着陆推广与桌面 Spotlight 集合，同时保留 Microsoft Store 正常手动安装和更新应用的能力。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEverEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableSoftLanding",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableSpotlightCollectionOnDesktop",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "不会卸载任何已安装应用，也不影响 Microsoft Store 正常更新；关闭桌面 Spotlight 集合后仍可手动设置锁屏和桌面壁纸，需要时可在 WinKit 中撤销本项。"
+    },
+    {
+      "id": "disable-spotlight-promotions",
+      "title": "关闭 Windows 聚焦（Spotlight）欢迎体验与设置页推荐",
+      "summary": "通过 CloudContent 策略关闭 Windows 聚焦的推广位，减少锁屏、设置和操作中心里的系统推荐。",
+      "detail": "在 HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent 下写入 DisableWindowsSpotlightFeatures、DisableWindowsSpotlightWindowsWelcomeExperience、DisableWindowsSpotlightOnSettings 和 DisableWindowsSpotlightOnActionCenter 四项策略，分别关闭 Windows 聚焦功能、更新后的欢迎体验以及设置页和操作中心里的推荐内容。它不会卸载系统组件或影响 Windows 更新，属于可逆的推广开关。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightFeatures",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightWindowsWelcomeExperience",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightOnSettings",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightOnActionCenter",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "关闭后部分「设置 > 个性化」里的 Windows 聚焦选项可能变灰，这是策略生效的正常表现；不会影响手动更换壁纸、锁屏图片或系统更新。"
+    },
+    {
+      "id": "block-third-party-spotlight-suggestions",
+      "title": "禁止 Windows 聚焦里的第三方应用推荐",
+      "summary": "让锁屏、开始菜单建议和系统提示里的聚焦内容不再出现第三方软件推广，同时保留微软基础功能。",
+      "detail": "写入 CloudContent 策略 DisableThirdPartySuggestions=1，禁止 Windows Spotlight 在锁屏、开始菜单建议和 Windows 提示中展示第三方软件出版商的推荐内容。它只过滤第三方推广，不会阻止你手动安装软件，也不会影响系统安全功能。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableThirdPartySuggestions",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "该策略只针对第三方内容推荐，微软自家提示可能仍会出现；可随时撤销，不会删除任何已安装程序。"
+    },
+    {
+      "id": "disable-sync-provider-notifications",
+      "title": "关闭资源管理器里的 OneDrive 同步推广",
+      "summary": "不再在文件资源管理器里弹出同步服务通知和云盘推广。",
+      "detail": "在资源管理器高级设置中关闭 ShowSyncProviderNotifications，减少 OneDrive 等同步服务在资源管理器里的推广提示。它不会影响 OneDrive 正常上传、下载和同步文件。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "重启文件资源管理器后生效；如果使用 OneDrive 同步状态图标，仍可正常看到同步状态。"
+    },
+    {
+      "id": "disable-search-box-suggestions",
+      "title": "关闭任务栏搜索框的联网联想与广告建议",
+      "summary": "搜索时只看本机应用和文件，不再弹出必应网页推荐与搜索热点。",
+      "detail": "写入 DisableSearchBoxSuggestions=1 并关闭搜索框的必应网页联想，能明显减少 Windows 搜索面板里的热搜和推广词。开始菜单、任务栏和文件资源管理器里的本地搜索仍然可以正常使用。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "重启资源管理器或重新登录后生效；关闭的是联网建议，不会禁用本机文件索引。"
+    },
+    {
+      "id": "limit-telemetry-policy",
+      "title": "将诊断数据政策调到最低",
+      "summary": "尽量减少系统发送给微软的诊断与使用数据，适合重视隐私的用户。",
+      "detail": "在数据收集策略中把 AllowTelemetry 设为 0，将诊断数据级别调到最低。专业版、企业版和教育版效果最好；Windows 11 家庭版可能仍保留「必需诊断数据」，这是系统机制，无法通过一个注册表值彻底清零。",
+      "category": "privacy",
+      "riskLevel": "moderate",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "家庭版可能忽略此项或仍保留最低诊断数据；企业统一管理设备修改前请先咨询 IT 管理员。"
+    },
+    {
+      "id": "disable-advertising-id",
+      "title": "关闭广告 ID 与个性化广告追踪",
+      "summary": "禁止应用使用广告 ID 向你推送个性化广告。",
+      "detail": "关闭当前用户的 AdvertisingInfo\\Enabled，并写入组策略 DisabledByGroupPolicy。这样可以降低跨应用广告画像，但不会影响软件激活、Microsoft Store 安装或系统更新。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "name": "DisabledByGroupPolicy",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "只关闭广告个性化标识，不影响应用正常使用；可随时撤销并恢复默认。"
+    },
+    {
+      "id": "disable-tailored-experiences",
+      "title": "关闭基于诊断数据的个性化使用体验",
+      "summary": "不让微软根据你的诊断数据定制提示、广告和使用建议。",
+      "detail": "将 TailoredExperiencesWithDiagnosticDataEnabled 设为 0，对应「设置 > 隐私和安全性 > 常规」里的「量身定制的体验」开关。这是纯隐私开关，风险很低，也不会影响系统更新补丁。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "仅影响个性化提示与建议，不影响系统安全更新和已安装应用。"
+    },
+    {
+      "id": "disable-activity-feed",
+      "title": "关闭活动历史记录与跨设备活动续接",
+      "summary": "不再记录、上传你在本机打开过的文件和应用活动。",
+      "detail": "通过策略关闭 EnableActivityFeed，并同时停止发布与上传用户活动。这样可以减少时间线和跨设备续接相关的隐私数据；对日常办公、游戏和浏览器使用没有明显影响。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "signout",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableActivityFeed",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "策略在注销或重启后完全生效；「设置」里活动历史记录相关选项可能变灰，这是策略生效的表现。"
+    },
+    {
+      "id": "disable-scoobe-suggestions",
+      "title": "关闭「让我们完成设备设置」等系统建议",
+      "summary": "关掉更新后弹出的「让我们完成设置」提示、反馈邀请和软件推荐。",
+      "detail": "设置 UserProfileEngagement\\ScoobeSystemSettingEnabled=0，并把 Siuf\\Rules\\NumberOfSIUFInPeriod 设为 0，可减少更新后弹出的全屏引导和反馈邀请。它不会关闭 Windows 更新，只是让更新后的提示更安静。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "不影响系统更新和安全补丁安装；部分版本若仍弹出旧提示，重启后就会消失。"
+    },
+    {
+      "id": "disable-diagtrack-service",
+      "title": "禁用「连接用户体验和遥测」服务",
+      "summary": "停用后台的 DiagTrack 服务，减少诊断数据采集和常驻资源占用。",
+      "detail": "DiagTrack 是 Windows 遥测主服务。停用后仍可正常上网、办公和游戏，但「反馈中心」、Windows 预览体验计划以及部分企业诊断工具会受到影响，极少数排错工具也可能读不到诊断日志。",
+      "category": "privacy",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "DiagTrack",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "若使用 Windows 预览体验计划或公司统一管理设备，建议保留默认；需要时可在 WinKit 中一键恢复原启动类型。"
+    },
+    {
+      "id": "disable-dmwappushservice",
+      "title": "禁用已过时的 WAP 推送消息服务",
+      "summary": "关闭旧版移动设备推送服务 dmwappushservice，普通用户基本用不到。",
+      "detail": "这是早期用于 WAP 推送的设备管理服务，现代 Windows 11 很少使用，关闭后可减少一个后台服务。部分新版本或精简系统可能已经移除该服务，执行时若不存在会安全跳过。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "dmwappushservice",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "如果服务不存在会跳过；由企业 MDM 管理的办公设备建议保留默认。"
+    },
+    {
+      "id": "disable-copilot-legacy",
+      "title": "关闭 22H2/23H2 的 Windows Copilot 按钮与策略",
+      "summary": "在 Copilot 还是系统内置按钮的旧版 Win11 上，隐藏并禁用 Copilot。",
+      "detail": "写入 WindowsCopilot 策略 TurnOffWindowsCopilot=1，并在资源管理器高级设置里把 ShowCopilotButton 设为 0。此方式仅适用于 22H2（22621）和 23H2（22631）；24H2 起 Copilot 改为独立应用，应改用「移除 24H2/25H2 独立版 Copilot 应用」。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "signout",
+      "minBuild": 22621,
+      "maxBuild": 22631,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCopilotButton",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "仅适用于 22H2（22621）和 23H2（22631），不适用于 21H2、24H2 和 25H2；注销或重启后生效。"
+    },
+    {
+      "id": "remove-copilot-appx",
+      "title": "移除 24H2/25H2 独立版 Copilot 应用",
+      "summary": "卸载 24H2/25H2 里以独立商店应用形式存在的 Microsoft Copilot。",
+      "detail": "从 24H2 开始，Copilot 变成名为 Microsoft.Copilot 的独立 AppX 应用，旧策略和按钮开关已经不能控制它。此操作只移除当前账户的 Copilot 应用包，开始菜单不再出现它，之后也可以从 Microsoft Store 重新安装。",
+      "category": "privacy",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 26100,
+      "actions": [
+        {
+          "type": "appx_remove",
+          "package": "Microsoft.Copilot",
+          "scope": "current_user"
+        }
+      ],
+      "note": "仅适用于 24H2（26100）和 25H2（26200+）；不会卸载商店或其他系统应用，如需恢复可从 Microsoft Store 重新安装 Copilot。"
+    },
+    {
+      "id": "disable-recall",
+      "title": "关闭 Recall 回顾快照与 AI 数据分析",
+      "summary": "禁止 Windows 保存屏幕截图历史和进行 Recall 相关的 AI 分析。",
+      "detail": "在 WindowsAI 策略路径下写入 AllowRecallEnablement=0 和 DisableAIDataAnalysis=1，同时关闭「允许 Recall 启用」和「保存快照用于回顾」。普通非 Copilot+ PC 没有 Recall 功能，写入策略也不会造成副作用；Copilot+ PC 建议在初次开机设置时就关闭。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "reboot",
+      "minBuild": 26100,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "valueType": "dword",
+          "value": 1
+        },
+        {
+          "type": "guide_url",
+          "label": "查看微软 WindowsAI 策略说明（英文）",
+          "url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai"
+        }
+      ],
+      "note": "仅对 Copilot+ PC 的 Recall 功能有实际作用，需要 24H2（26100）或更高版本；策略在重启或重新登录后完全生效。"
+    },
+    {
+      "id": "disable-widgets-policy",
+      "title": "通过策略关闭任务栏「小组件」",
+      "summary": "用官方策略隐藏任务栏小组件和资讯流，避开 24H2/25H2 的 UCPD 拦截。",
+      "detail": "24H2/25H2 的 UCPD.sys 会保护部分任务栏注册表项，直接修改 TaskbarDa 可能被拦截或自动改回。这里改用策略键 HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh 下的 AllowNewsAndInterests=0，从策略层关闭小组件，更稳定，也更适合新手。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "若重启资源管理器后任务栏还有残留图标，注销或重启一次即可；本项不会移除 Edge，随时可恢复。"
+    },
+    {
+      "id": "disable-start-track-docs",
+      "title": "不再记录开始菜单和跳转列表中的最近文档",
+      "summary": "关闭「记录最近打开的文件」，保护隐私并让开始菜单更清爽。",
+      "detail": "把 Start_TrackDocs 设为 0 后，开始菜单、任务栏跳转列表和文件资源管理器不再持续记录最近打开的文档。它不会删除你已有的个人文件，只是停止记录历史，之后仍可手动打开任何文件。",
+      "category": "privacy",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackDocs",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "如果「最近使用的文件」仍显示旧记录，重启资源管理器即可刷新；不会删除任何个人文件。"
+    },
+    {
+      "id": "classic-context-menu",
+      "title": "恢复经典完整右键菜单",
+      "summary": "右键文件或桌面时直接显示传统完整菜单，不用再点「显示更多选项」。",
+      "detail": "在 HKCU\\Software\\Classes\\CLSID 下为经典菜单 CLSID {86ca1aa0-34aa-4e8b-a509-50c905bae2a2} 创建 InprocServer32 并把默认值留空，Windows 11 就会回到经典右键菜单。需要重启资源管理器生效；撤销时会删除该覆盖键并恢复 Win11 新菜单。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "",
+          "valueType": "string",
+          "value": ""
+        }
+      ],
+      "note": "注意：较新的 KB5132061 等安全更新调整了右键菜单渲染引擎，部分 25H2（26200.9974 及之后）设备上该注册表方式可能失效，只能继续使用新菜单或按 Shift+右键；如遇菜单异常，撤销本项即可恢复。"
+    },
+    {
+      "id": "hide-explorer-gallery",
+      "title": "从资源管理器侧边栏移除「图库」",
+      "summary": "隐藏文件资源管理器左侧的 Gallery（图库）入口，界面更简洁。",
+      "detail": "23H2 起资源管理器新增「图库」。本项通过当前用户 CLSID {e88865ea-0e1c-4e20-9aa6-edcd0212c87c} 的 InprocServer32 默认值置空来禁用图库入口，不会删除「图片」文件夹里的任何文件。注意它和隐藏「主文件夹」的 CLSID 不同，不要混淆。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22631,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}\\InprocServer32",
+          "name": "",
+          "valueType": "string",
+          "value": ""
+        }
+      ],
+      "note": "仅 23H2（22631）及以上版本默认带图库；部分系统更新后入口实现可能变化，若设置无效可撤销，不会影响个人文件。"
+    },
+    {
+      "id": "hide-explorer-home",
+      "title": "从资源管理器侧边栏移除「主文件夹」",
+      "summary": "隐藏资源管理器的「主文件夹 / Home」入口，让侧边栏只保留常用文件夹和此电脑。",
+      "detail": "通过当前用户 CLSID {f874310e-b6b7-47dc-bc84-b9e6b38f5903} 的 InprocServer32 默认值置空来关闭 Explorer Home。这里操作的是资源管理器「主文件夹」的 COM 注册，不是隐藏设置页面的开关；再配合「打开资源管理器直接进入此电脑」，效果更清爽。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\\InprocServer32",
+          "name": "",
+          "valueType": "string",
+          "value": ""
+        }
+      ],
+      "note": "隐藏后仍可通过侧边栏「此电脑」或地址栏访问所有磁盘；撤销会删除当前用户的 CLSID 覆盖键，不影响系统文件。"
+    },
+    {
+      "id": "show-file-extensions",
+      "title": "显示文件扩展名（.docx / .exe / .jpg）",
+      "summary": "让每个文件都显示后缀名，防止把程序或压缩包当成普通文件误点。",
+      "detail": "将 HideFileExt 设为 0，资源管理器就会显示完整扩展名。对新手非常实用：能一眼分清 .docx 和 .exe，也能避免「看不见后缀改错文件类型」的尴尬，是装机后最值得打开的设置之一。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "只改变资源管理器是否显示扩展名，不会重命名或修改任何文件。"
+    },
+    {
+      "id": "open-explorer-to-this-pc",
+      "title": "打开资源管理器直接进入「此电脑」",
+      "summary": "打开文件资源管理器时显示磁盘列表，而不是「主文件夹」和推荐文件。",
+      "detail": "将 LaunchTo 设为 1，打开资源管理器时默认落到「此电脑」，找 C 盘、D 盘更直接。配合「隐藏主文件夹」使用效果更好，也不会删除任何文件，随时可以改回默认。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "1 表示打开「此电脑」；若之后在文件夹选项里手动改回，以你手动设置为准。"
+    },
+    {
+      "id": "enable-long-paths",
+      "title": "启用超过 260 个字符的长路径支持",
+      "summary": "避免深层文件夹或编程项目因为路径太长而复制失败、无法删除。",
+      "detail": "在文件系统控制项中开启 LongPathsEnabled=1，解除传统 260 字符路径限制。需要重启后生效，并且只对声明支持长路径的程序有效；普通用户没有明显副作用，开发者、游戏模组玩家尤其建议开启。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "reboot",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "重启后完全生效；极少数老旧程序可能不兼容长路径，如遇异常可关闭本项并重启。"
+    },
+    {
+      "id": "start-recommendations-off",
+      "title": "关闭开始菜单「推荐」里的个性化建议",
+      "summary": "不再在开始菜单推荐区域显示应用推广、提示和技巧建议。",
+      "detail": "24H2 起开始菜单「推荐」区域会展示系统个性化建议，写入 Start_IrisRecommendations=0 可关闭这些系统推广内容。你固定的应用、最近使用的文件和正常搜索都不受影响。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 26100,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "仅适用于 24H2（26100）和 25H2（26200+）；老版本没有这个开关，也不会受到影响。"
+    },
+    {
+      "id": "start-account-notifications-off",
+      "title": "关闭开始菜单里的账户通知与微软账户提醒",
+      "summary": "隐藏开始菜单中与账户相关的提示，例如完善账户信息、订阅提醒等。",
+      "detail": "设置 Start_AccountNotifications=0 可减少开始菜单里的账户类推送，让开始菜单更安静。它不会影响账户登录、OneDrive 同步或 Microsoft Store 正常使用。",
+      "category": "explorer",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 26100,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "适用于 24H2（26100）和 25H2（26200+）；不会退出你的微软账户，也不会关闭系统通知中心。"
+    },
+    {
+      "id": "taskbar-align-left",
+      "title": "任务栏图标改为靠左对齐",
+      "summary": "让开始按钮和任务栏应用回到熟悉的左下角（Windows 10 风格）。",
+      "detail": "设置 TaskbarAl=0 即可把 Windows 11 默认居中的任务栏图标改为靠左排列。喜欢经典布局、使用超宽屏或刚从 Windows 10 升级的用户会很习惯；无风险，恢复为 1 即回到居中。",
+      "category": "taskbar",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "0 为靠左、1 为居中；部分版本会要求重启资源管理器，按提示执行即可。"
+    },
+    {
+      "id": "taskbar-search-hidden",
+      "title": "隐藏任务栏搜索框",
+      "summary": "收起占地方的任务栏搜索框，给任务栏腾出更多空间。",
+      "detail": "在 Search 位置写入 SearchboxTaskbarMode=0 及缓存值 SearchboxTaskbarModeCache=0，隐藏任务栏搜索框。开始菜单和 Win+S 搜索仍然可用，不会卸载 Windows Search 组件。",
+      "category": "taskbar",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarModeCache",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "如果只想保留放大镜图标，可在系统设置里选择「仅显示搜索图标」；部分版本需重启资源管理器生效。"
+    },
+    {
+      "id": "hide-task-view-button",
+      "title": "隐藏任务栏「任务视图」按钮",
+      "summary": "去掉任务栏上不常用的任务视图图标，任务栏更清爽。",
+      "detail": "将 ShowTaskViewButton 设为 0，只隐藏任务栏上的任务视图按钮；Win+Tab 任务视图和虚拟桌面快捷键仍然可以正常使用，随时可以恢复显示。",
+      "category": "taskbar",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "只影响按钮是否显示，不会禁用虚拟桌面或 Win+Tab 快捷键。"
+    },
+    {
+      "id": "enable-taskbar-end-task",
+      "title": "右键任务栏应用可直接「结束任务」",
+      "summary": "为任务栏右键菜单增加「结束任务」，程序卡死时不用再翻任务管理器。",
+      "detail": "在 TaskbarDeveloperSettings 下启用 TaskbarEndTask=1，右键点击任务栏上的应用图标即可直接结束卡死的进程。22H2（22621）起支持，属于系统自带功能，比强杀进程更温和。",
+      "category": "taskbar",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22621,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "name": "TaskbarEndTask",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "22H2（22621）及以后版本支持；未保存的文档可能随进程结束丢失，结束前请尽量先保存。"
+    },
+    {
+      "id": "never-combine-taskbar-buttons",
+      "title": "任务栏按钮「从不合并」并显示窗口标题",
+      "summary": "同一应用的多个窗口不再挤成一个按钮，切换窗口更直观。",
+      "detail": "将 TaskbarGlomLevel 设为 2，任务栏会为每个打开的窗口单独显示按钮和标题，适合经常同时开多个文件夹、浏览器或文档的用户。缺点也很明显：窗口很多时会占满任务栏，小屏幕要谨慎开启。",
+      "category": "taskbar",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22621,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarGlomLevel",
+          "valueType": "dword",
+          "value": 2
+        }
+      ],
+      "note": "22H2（22621）后期与 23H2 起支持；如果使用 21H2 或小屏幕，建议保留默认合并。设置后若未生效，重启资源管理器或注销一次。"
+    },
+    {
+      "id": "disable-sysmain-service",
+      "title": "关闭 SysMain（Superfetch）后台预读服务",
+      "summary": "对 SSD 用户可减少后台磁盘和内存占用；机械硬盘用户建议保留。",
+      "detail": "SysMain 会提前把常用程序预读进内存。SSD 随机读取已经很快，关闭后通常感觉不到变慢，还能少一个后台占用；但传统机械硬盘（HDD）用户关闭后应用启动可能变慢，建议保留默认。",
+      "category": "performance",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "reboot",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "SysMain",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "机械硬盘（HDD）用户请保留 SysMain；SSD 用户可关闭，若不习惯可随时恢复为自动。"
+    },
+    {
+      "id": "alt-tab-windows-only",
+      "title": "Alt+Tab 只显示已打开的窗口（不含浏览器标签页）",
+      "summary": "让 Alt+Tab 不再混入 Edge 等浏览器的一堆标签页，切换更干净。",
+      "detail": "写入 MultiTaskingViewAltTabFilter=0，让 Alt+Tab 优先只列出真正的应用窗口，避免浏览器开几十个标签时切错窗口。需要时仍可在「设置 > 系统 > 多任务处理」中改回显示标签页。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MultiTaskingViewAltTabFilter",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "不同 Windows 版本对多任务设置的注册表命名略有差异；如果设置后仍看到浏览器标签，可到「设置 > 系统 > 多任务处理」手动选择「仅打开的窗口」。"
+    },
+    {
+      "id": "disable-transparency-effects",
+      "title": "关闭窗口透明与毛玻璃效果",
+      "summary": "减少 DWM 合成负担，低配电脑、核显或远程桌面下界面更流畅。",
+      "detail": "将个性化设置中的 EnableTransparency 设为 0，关闭开始菜单、任务栏和窗口的透明模糊效果，可降低核显和内存占用。对壁纸和纯色外观没有影响，随时可以恢复。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "喜欢桌面美化、毛玻璃风格的用户不建议关闭；本项只关闭透明度效果，不会卸载主题。"
+    },
+    {
+      "id": "disable-window-animations",
+      "title": "关闭窗口最小化/最大化动画",
+      "summary": "去掉窗口缩放动画，让窗口开关看起来更干脆，老机器更跟手。",
+      "detail": "将 WindowMetrics\\MinAnimate 设为 \"0\"，关闭窗口最小化和最大化时的缩放动画。它不会关闭鼠标指针、淡入淡出等其他效果，适合追求响应速度的老电脑或远程桌面。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "signout",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop\\WindowMetrics",
+          "name": "MinAnimate",
+          "valueType": "string",
+          "value": "0"
+        }
+      ],
+      "note": "需要注销或重启后生效；如果之后怀念窗口缩放动画，撤销本项即可恢复。"
+    },
+    {
+      "id": "disable-game-dvr",
+      "title": "关闭后台游戏录制（Game DVR）",
+      "summary": "停止 Xbox Game Bar 在后台持续录制游戏片段，减少游戏时的性能损耗。",
+      "detail": "同时关闭当前用户的 GameDVR_Enabled 和组策略 AllowGameDVR，避免游戏时后台录制占用显存和 CPU。需要录制游戏时可以用显卡驱动自带录制或 OBS，随时可以恢复。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "signout",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "name": "AllowGameDVR",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "注销或重启后完全生效；会让 Win+G 游戏栏的录制功能不可用，但不会影响游戏本身运行。"
+    },
+    {
+      "id": "disable-edge-background-boost",
+      "title": "禁止 Edge 开机自启与后台常驻",
+      "summary": "关闭 Edge 的启动加速和后台模式，减少没开浏览器时的内存占用。",
+      "detail": "通过 Edge 官方策略分别关闭 StartupBoostEnabled（开机预启动、关窗后后台重启）和 BackgroundModeEnabled（关闭窗口后仍在后台运行）。不会删除浏览器数据，下次启动 Edge 后生效；需要 Edge 常驻接收通知时可以撤销。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "valueType": "dword",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "需要完全退出并重新打开 Edge 后生效；如果电脑上没装 Edge，写入的策略也不会影响其他程序。"
+    },
+    {
+      "id": "disable-chrome-background-mode",
+      "title": "禁止 Chrome 关闭窗口后继续后台运行",
+      "summary": "关掉 Chrome 的后台模式，关掉浏览器后不再悄悄占用内存。",
+      "detail": "通过 Chrome 官方策略 BackgroundModeEnabled=0，禁止 Chrome 在关闭所有窗口后继续留在系统托盘或后台运行。不会删除书签、密码或扩展，重启 Chrome 后生效。",
+      "category": "performance",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "BackgroundModeEnabled",
+          "valueType": "dword",
+          "value": 0
+        }
+      ],
+      "note": "重启 Chrome 后完全生效；如果你依赖后台应用或扩展持续运行，请保持默认。"
+    },
+    {
+      "id": "delivery-optimization-lan",
+      "title": "限制传递优化仅在局域网共享更新",
+      "summary": "避免 Windows 更新像 BT 一样向互联网上传数据，节省带宽。",
+      "detail": "把 DODownloadMode 设为 1，让传递优化只与同一 NAT 后的局域网设备共享更新片段，减少跨网络上传，Windows 更新仍能正常下载。注意设置 0 才是完全关闭对等共享，这里采用更温和的 1。",
+      "category": "network",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DODownloadMode",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "1 表示仅同一 NAT 后的局域网对等；如果只想自己下载、不上传，可在「设置 > Windows 更新 > 高级选项 > 传递优化」中关闭「允许从其他设备下载」。"
+    },
+    {
+      "id": "flush-dns-cache",
+      "title": "清理 DNS 解析缓存（按需执行）",
+      "summary": "网页打不开、域名指向旧 IP 时，执行一次即可刷新本机 DNS 缓存。",
+      "detail": "这不是常驻修改，而是一个安全的小工具命令：运行 ipconfig /flushdns 清空本机 DNS 缓存。它不会修改网络配置、不会断开 Wi-Fi，也不会删除保存的密码；遇到网站访问异常时点一下即可。",
+      "category": "network",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "cmd_hint",
+          "label": "刷新 DNS 缓存",
+          "command": "ipconfig /flushdns",
+          "requiresAdmin": false
+        }
+      ],
+      "note": "这是一次性排错命令，不需要管理员权限，也不会写入任何注册表值。"
+    },
+    {
+      "id": "reduce-hibernation-file",
+      "title": "精简休眠文件（保留快速启动）",
+      "summary": "缩小 C 盘里的 hiberfil.sys，同时保留快速启动，省出几 GB 空间。",
+      "detail": "执行 powercfg /h /type reduced，把 hiberfil.sys 缩小为精简版，保留「快速启动」能力但关闭完整的「休眠到硬盘」功能。适合 SSD 空间紧张但还想保留快速启动的笔记本，不会删除任何个人文件。",
+      "category": "storage",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "power_setting",
+          "setting": "hibernate",
+          "value": "reduced"
+        }
+      ],
+      "note": "需要完整休眠（例如合盖长时间待机）的笔记本请勿使用；之后若要恢复完整休眠，把值改回 on（powercfg /h /type full）即可。"
+    },
+    {
+      "id": "disable-hibernation",
+      "title": "关闭休眠并移除 hiberfil.sys",
+      "summary": "直接关闭休眠功能，释放与内存大小相当的 C 盘空间，同时关闭快速启动。",
+      "detail": "执行 powercfg /h off 关闭休眠并删除 hiberfil.sys。对台式机或长期插电、关机习惯良好的用户很划算；但笔记本会失去完整休眠和快速启动，开机可能稍慢一些，合盖时的省电方式也会改变。",
+      "category": "storage",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "power_setting",
+          "setting": "hibernate",
+          "value": "off"
+        }
+      ],
+      "note": "笔记本、平板或经常依赖「快速启动」的用户不建议关闭；需要重新开启时可在本项撤销，或运行 powercfg /h on。"
+    },
+    {
+      "id": "cleanup-component-store",
+      "title": "安全清理组件存储旧版本",
+      "summary": "运行 DISM StartComponentCleanup 清理被取代的旧组件，安全释放 C 盘空间。",
+      "detail": "执行 DISM /Online /Cleanup-Image /StartComponentCleanup，只清理已经被新版本取代的旧组件，不会把所有更新标记为不可卸载，也不会手动删除系统组件目录。过程可能花几分钟，建议插电并耐心等待。",
+      "category": "storage",
+      "riskLevel": "moderate",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "cmd_hint",
+          "label": "安全清理旧组件（StartComponentCleanup）",
+          "command": "Dism.exe /Online /Cleanup-Image /StartComponentCleanup",
+          "requiresAdmin": true
+        }
+      ],
+      "note": "只清理已被取代的旧组件，不会把所有更新标记为不可卸载；过程耗时且会暂时占用一些 CPU 和磁盘，请插电耐心等待。"
+    },
+    {
+      "id": "disable-sticky-keys-shortcut",
+      "title": "关闭连按 5 次 Shift 弹出粘滞键提示",
+      "summary": "防止玩游戏或快速打字时误触 Shift 弹出粘滞键窗口。",
+      "detail": "把粘滞键的 Flags 设为 \"506\"，只取消「连按五次 Shift 触发粘滞键」的快捷键，并不会关闭粘滞键辅助功能本身。需要时仍可在「设置 > 辅助功能 > 键盘」中手动打开，操作只影响当前用户。",
+      "category": "input",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "signout",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "valueType": "string",
+          "value": "506"
+        }
+      ],
+      "note": "修改后需注销或重启当前账户生效；不会关闭粘滞键功能，只是禁用快捷触发，可在辅助功能设置中随时重新开启。"
+    },
+    {
+      "id": "faster-menu-show-delay",
+      "title": "加快右键菜单和下拉菜单弹出速度",
+      "summary": "把菜单等待时间从默认约 400 毫秒缩短到 50 毫秒，操作更跟手。",
+      "detail": "将 Control Panel\\Desktop 下的 MenuShowDelay 设为 \"50\"，让菜单弹出几乎无延迟。它不会改变菜单位置或功能，只是减少等待；配置较低的电脑也能明显感受到变化。",
+      "category": "input",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "explorer",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "valueType": "string",
+          "value": "50"
+        }
+      ],
+      "note": "重启资源管理器或重新登录后生效；如果觉得菜单消失太快，可撤销恢复系统默认值。"
+    },
+    {
+      "id": "enable-clipboard-history",
+      "title": "开启剪贴板历史记录（Win+V）",
+      "summary": "按 Win+V 可以找回之前复制过的文字和图片，跨应用粘贴更方便。",
+      "detail": "将 EnableClipboardHistory 设为 1，开启 Windows 11 自带的剪贴板历史面板。复制多段内容后按 Win+V 选择即可，历史记录保存在本机，最多保留 25 条，可随时在设置里清空或关闭。",
+      "category": "input",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Clipboard",
+          "name": "EnableClipboardHistory",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "剪贴板历史只保存在本机；密码等敏感内容通常不会被记录，但仍建议定期在「设置 > 系统 > 剪贴板」中清理，或不用时关闭。"
+    },
+    {
+      "id": "disable-mouse-acceleration",
+      "title": "关闭「增强指针精确度」（鼠标加速）",
+      "summary": "让鼠标移动距离与指针位移保持一致，适合 FPS 游戏和精细绘图。",
+      "detail": "将 MouseSpeed 设为 \"0\"、MouseThreshold1 和 MouseThreshold2 设为 \"0\"，关闭鼠标加速。竞技游戏玩家通常更喜欢线性手感；日常办公如果习惯加速指针，可能觉得移动变慢，可在「设置 > 蓝牙和其他设备 > 鼠标」里重新打开增强精确度。",
+      "category": "input",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "signout",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "valueType": "string",
+          "value": "0"
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "valueType": "string",
+          "value": "0"
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "path": "Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "valueType": "string",
+          "value": "0"
+        }
+      ],
+      "note": "需要注销或重新登录后生效；触摸板加速由单独驱动设置，不受本项影响。"
+    },
+    {
+      "id": "prevent-auto-reboot-with-users",
+      "title": "有人登录时禁止 Windows 更新自动重启",
+      "summary": "防止你在写文档、打游戏时电脑被 Windows 更新突然重启。",
+      "detail": "设置 WindowsUpdate\\AU 策略 NoAutoRebootWithLoggedOnUsers=1，让系统在有人登录时只提示「需要重启」，不会倒计时强制重启。更新仍会正常下载和安装，只是把重启时机交还给你。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoRebootWithLoggedOnUsers",
+          "valueType": "dword",
+          "value": 1
+        }
+      ],
+      "note": "不会关闭 Windows 更新，也不会阻止手动安装更新；请记得在方便时手动重启以完成安全更新。"
+    },
+    {
+      "id": "disable-remote-registry",
+      "title": "禁用远程注册表服务",
+      "summary": "关闭 RemoteRegistry，减少被局域网其他设备远程读取注册表的入口。",
+      "detail": "普通家用和办公电脑不需要远程注册表服务。将启动类型设为禁用并停止服务，可缩小网络攻击面，不会影响本地注册表编辑器和软件安装。多数 Windows 11 默认已经禁用该服务，若本来已禁用，执行也不会出错。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "RemoteRegistry",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "如果公司 IT 需要通过远程注册表管理你的电脑，请先咨询管理员；服务不存在或已禁用时会安全跳过。"
+    },
+    {
+      "id": "disable-fax-service",
+      "title": "禁用传真服务（Fax）",
+      "summary": "不接电话线传真猫的话，可以关掉这个几乎用不到的旧服务。",
+      "detail": "Fax 服务用于传统传真调制解调器收发传真。普通用户、纯宽带或光纤用户完全用不上，停用后不影响打印、扫描和网络。部分打印一体机附带传真驱动时会注册相关组件，如果以后要用传真软件再打开即可。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "Fax",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "部分系统版本可能已移除 Fax 服务，执行时若不存在会跳过；使用传真一体机或企业传真网关时请保留。"
+    },
+    {
+      "id": "disable-retail-demo-service",
+      "title": "禁用零售演示模式服务（RetailDemo）",
+      "summary": "关闭商场展示机才用的演示服务，普通用户关闭后更干净。",
+      "detail": "RetailDemo 服务只在商店展台的「零售演示模式」下使用，会播放演示视频并模拟操作。家用和办公电脑禁用它可以少一个后台服务，对日常使用没有任何影响。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": true,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "RetailDemo",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "如果服务不存在或被系统保护而无法停止，会跳过并保留原状，不影响其他优化。"
+    },
+    {
+      "id": "disable-wallet-service",
+      "title": "禁用旧版钱包服务（WalletService）",
+      "summary": "关闭已过时的 Microsoft Wallet 服务，减少无用后台占用。",
+      "detail": "WalletService 是早期 Windows 钱包功能遗留的服务，现代 Windows 11 的支付和密码主要走 Edge 和商店自身的机制。禁用后不影响日常支付和系统登录；如果系统中不存在该服务，执行时会安全跳过。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "WalletService",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "新版 Windows 11 可能已移除该服务，属于正常现象；需要时可在 WinKit 中撤销并恢复原启动类型。"
+    },
+    {
+      "id": "disable-maps-broker",
+      "title": "禁用离线地图后台服务（MapsBroker）",
+      "summary": "不用「地图」应用和离线地图的话，可以关掉 MapsBroker 节省后台资源。",
+      "detail": "MapsBroker 负责下载和更新离线地图。如果你从不用 Windows 自带地图导航，禁用它可以减少后台服务和网络占用；如果经常在没有网络时使用离线地图，建议保持默认。",
+      "category": "system",
+      "riskLevel": "safe",
+      "recommended": false,
+      "restartScope": "none",
+      "minBuild": 22000,
+      "actions": [
+        {
+          "type": "service",
+          "name": "MapsBroker",
+          "startup": "disabled",
+          "stop": true
+        }
+      ],
+      "note": "使用「地图」应用离线地图或依赖系统地图数据的应用时请保留；可随时恢复为自动（延迟启动）。"
+    }
+  ]
+}

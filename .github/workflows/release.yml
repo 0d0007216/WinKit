@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Tauri 2 Windows installers and publish release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build Tauri 2 app and publish GitHub release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'WinKit ${{ github.ref_name }}'
+          releaseBody: |
+            WinKit ${{ github.ref_name }} — Windows 11 (21H2–25H2) 优化、纯净装机与桌面美化工具。
+
+            本次发布包含：
+            - MSI 安装包（Windows Installer）
+            - NSIS 安装包（`-setup.exe`）
+            - 免安装独立可执行文件（plain binary）
+
+            校验信息与更新说明将在发布后补充；遇到问题请提交 Issue。
+          releaseDraft: true
+          prerelease: false
+          args: '--bundles msi,nsis'
+          uploadPlainBinary: true

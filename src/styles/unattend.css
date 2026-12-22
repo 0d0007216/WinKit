@@ -1,0 +1,431 @@
+/* ------------------------------------------------------------------ */
+/*  Advanced lab — autounattend.xml generator                          */
+/* ------------------------------------------------------------------ */
+
+.unattend-section {
+  margin-bottom: 22px;
+}
+
+.unattend-section .section-heading {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.unattend-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.unattend-section .section-heading__desc code,
+.unattend-field__hint code,
+.unattend-field__result code {
+  padding: 1px 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--surface-inset);
+  color: var(--text-primary);
+  font-family: var(--font-code);
+  font-size: 11px;
+}
+
+.unattend-card {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.unattend-card__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+
+.unattend-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.unattend-option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-1);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.unattend-option:hover {
+  border-color: var(--border-default);
+  background: var(--surface-2);
+}
+
+.unattend-option[data-active='true'] {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.unattend-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unattend-option__check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-solid);
+  color: transparent;
+  transition:
+    background var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.unattend-option input:checked + .unattend-option__check {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--on-accent);
+}
+
+.unattend-option input:focus-visible + .unattend-option__check {
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 2px;
+}
+
+.unattend-option__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.unattend-option__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.unattend-option__title {
+  color: var(--text-primary);
+  font-size: 12.8px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.unattend-option .badge {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+}
+
+.unattend-option__hint {
+  color: var(--text-secondary);
+  font-size: 11.8px;
+  line-height: 1.55;
+}
+
+.unattend-inline-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 11.8px;
+  line-height: 1.55;
+  animation: fade-in 160ms ease both;
+}
+
+.unattend-inline-warn svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.unattend-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.unattend-field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.unattend-field__label svg {
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.unattend-field__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.unattend-field__input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.unattend-field__result {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.unattend-field__hint {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.58;
+}
+
+.unattend-locale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.unattend-locale__code {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.unattend-locale__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.unattend-card__preview {
+  display: flex;
+  min-width: 0;
+  background: var(--surface-1);
+}
+
+.unattend-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.unattend-preview__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 13px;
+}
+
+.unattend-preview__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.unattend-preview__file-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.unattend-preview__filename {
+  color: var(--text-primary);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.unattend-preview__meta {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.unattend-preview__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.unattend-preview__toggle svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.unattend-preview__toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.unattend-preview__code {
+  flex: 1;
+  max-height: 408px;
+  margin: 0;
+  overflow: auto;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-inset);
+  color: var(--text-primary);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
+  user-select: text;
+}
+
+.unattend-preview__collapsed {
+  padding: 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-inset);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.unattend-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--info-border);
+  border-radius: 10px;
+  background: var(--info-bg);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.unattend-guide__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--info);
+}
+
+.unattend-guide__body {
+  min-width: 0;
+}
+
+.unattend-guide__title {
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.unattend-guide__text {
+  margin-top: 2px;
+  color: var(--text-primary);
+  font-weight: 550;
+}
+
+.unattend-guide__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.unattend-guide__note {
+  margin-top: 7px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1000px) {
+  .unattend-card {
+    grid-template-columns: 1fr;
+  }
+
+  .unattend-card__options {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .unattend-preview__code {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 520px) {
+  .unattend-preview__actions {
+    width: 100%;
+  }
+
+  .unattend-preview__actions .btn:not(.btn--icon) {
+    flex: 1;
+  }
+
+  .unattend-locale__label {
+    white-space: normal;
+  }
+}

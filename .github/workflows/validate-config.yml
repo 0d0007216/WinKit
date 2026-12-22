@@ -1,0 +1,35 @@
+name: Validate config
+
+on:
+  pull_request:
+    paths:
+      - 'config/**'
+      - 'schemas/**'
+      - 'scripts/validate-config.mjs'
+      - '.github/workflows/validate-config.yml'
+  push:
+    paths:
+      - 'config/**'
+      - 'schemas/**'
+      - 'scripts/validate-config.mjs'
+      - '.github/workflows/validate-config.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-config:
+    name: Validate JSON configs and schemas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Validate WinKit config databases
+        run: node scripts/validate-config.mjs

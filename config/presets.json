@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "optimizationPresets": [
+    {
+      "id": "beginner-safe",
+      "name": "小白安心优化",
+      "tagline": "只做经过验证的低风险设置，装完新系统就能放心一键应用。",
+      "description": "适合第一次使用 WinKit 的 Windows 11 新手：关闭系统推广与广告建议、减少隐私追踪、打开文件扩展名、清理开始菜单推荐，并保留所有系统安全功能。不包含任何破坏性操作，每一项都可以在 WinKit 中单独撤销。",
+      "riskLevel": "safe",
+      "estimatedTime": "约 2 分钟",
+      "tweakIds": [
+        "disable-windows-consumer-features",
+        "disable-content-delivery-suggestions",
+        "disable-sync-provider-notifications",
+        "disable-search-box-suggestions",
+        "disable-advertising-id",
+        "disable-tailored-experiences",
+        "disable-activity-feed",
+        "disable-scoobe-suggestions",
+        "disable-widgets-policy",
+        "disable-start-track-docs",
+        "disable-copilot-legacy",
+        "disable-recall",
+        "hide-explorer-home",
+        "show-file-extensions",
+        "open-explorer-to-this-pc",
+        "enable-long-paths",
+        "start-recommendations-off",
+        "start-account-notifications-off",
+        "prevent-auto-reboot-with-users",
+        "disable-sticky-keys-shortcut",
+        "enable-clipboard-history"
+      ],
+      "steps": [
+        "关闭系统推广、广告 ID、搜索联想和遥测个性化体验，让 Windows 11 安静下来。",
+        "让资源管理器默认显示文件扩展名并打开「此电脑」，同时启用长路径支持。",
+        "根据系统版本自动应用对应的 Copilot、Recall、开始菜单推荐和小组件策略（不适用当前版本的项目会自动跳过）。",
+        "应用前 WinKit 会自动保存注册表和服务原始状态，之后可单项撤销或一键还原。"
+      ]
+    },
+    {
+      "id": "gamer-smooth",
+      "name": "游戏流畅优先",
+      "tagline": "减少后台录制、浏览器常驻与动画开销，把内存和帧数留给游戏。",
+      "description": "面向游戏玩家：关闭 Game DVR 后台录制、Edge/Chrome 后台常驻和透明动画效果，限制传递优化局域网上传，并让 Alt+Tab 只显示真正的窗口。包含少量中等风险调校（如 SSD 用户关闭 SysMain），机械硬盘用户请保留 SysMain；笔记本的休眠设置不在此预设中，以免影响便携使用。",
+      "riskLevel": "moderate",
+      "estimatedTime": "约 3 分钟",
+      "tweakIds": [
+        "disable-content-delivery-suggestions",
+        "disable-sync-provider-notifications",
+        "disable-search-box-suggestions",
+        "disable-widgets-policy",
+        "disable-recall",
+        "disable-copilot-legacy",
+        "disable-sysmain-service",
+        "alt-tab-windows-only",
+        "disable-transparency-effects",
+        "disable-window-animations",
+        "disable-game-dvr",
+        "disable-edge-background-boost",
+        "disable-chrome-background-mode",
+        "delivery-optimization-lan",
+        "disable-sticky-keys-shortcut",
+        "prevent-auto-reboot-with-users",
+        "disable-mouse-acceleration",
+        "enable-long-paths",
+        "disable-windows-consumer-features"
+      ],
+      "steps": [
+        "关闭 Game DVR 后台录制、窗口透明与缩放动画，减少图形和内存开销。",
+        "禁止 Edge 启动加速、Edge/Chrome 关闭窗口后继续后台驻留，并限制传递优化只在局域网共享。",
+        "关闭 Alt+Tab 浏览器标签页混排、误触粘滞键快捷键和鼠标加速，并在更新后禁止自动重启。",
+        "如果主硬盘是机械硬盘（HDD），请在应用后撤销「关闭 SysMain」；SSD 用户可以保留。"
+      ]
+    },
+    {
+      "id": "office-focus",
+      "name": "办公专注模式",
+      "tagline": "安静、少打扰、找文件更快，让电脑专注服务于文档和会议。",
+      "description": "适合学生、老师和办公用户：关闭推广、推荐、小组件和更新后的全屏引导，保留搜索与剪贴板历史，优化菜单响应速度，并关闭传真、地图等不常用的后台服务。全部为低风险可逆项目，不会关闭 Windows 更新或安全防护。",
+      "riskLevel": "safe",
+      "estimatedTime": "约 2 分钟",
+      "tweakIds": [
+        "disable-windows-consumer-features",
+        "disable-content-delivery-suggestions",
+        "disable-sync-provider-notifications",
+        "disable-search-box-suggestions",
+        "disable-advertising-id",
+        "disable-tailored-experiences",
+        "disable-scoobe-suggestions",
+        "disable-widgets-policy",
+        "disable-start-track-docs",
+        "hide-explorer-home",
+        "show-file-extensions",
+        "open-explorer-to-this-pc",
+        "enable-long-paths",
+        "start-recommendations-off",
+        "start-account-notifications-off",
+        "enable-clipboard-history",
+        "faster-menu-show-delay",
+        "prevent-auto-reboot-with-users",
+        "disable-sticky-keys-shortcut",
+        "disable-dmwappushservice",
+        "disable-fax-service",
+        "disable-maps-broker"
+      ],
+      "steps": [
+        "关闭系统推广、开始菜单推荐、小组件和更新后的引导提示，减少工作时分心。",
+        "开启文件扩展名、剪贴板历史（Win+V）和更快的菜单弹出速度，让文档处理更顺手。",
+        "关闭传真、离线地图和过时的 WAP 推送服务，同时保留 Windows 更新、Defender 和商店。",
+        "应用后仍建议在方便时手动重启，完成已经下载的安全更新。"
+      ]
+    }
+  ],
+  "desktopStyles": [
+    {
+      "id": "minimal-clean",
+      "name": "极简纯净",
+      "tagline": "浅色留白 + 纯色任务栏，只保留最必要的入口。",
+      "riskLevel": "safe",
+      "themeMode": "light",
+      "accentHex": "#2563EB",
+      "taskbarAlign": "center",
+      "taskbarStyle": "solid",
+      "showSearch": false,
+      "showWidgets": false,
+      "recommendedApps": [
+        "quicklook",
+        "everything",
+        "flow-launcher"
+      ],
+      "wallpaperHint": "浅灰、米白纯色壁纸，或一张留白较多的极简风景图；避免高对比复杂图案。",
+      "steps": [
+        "在「设置 > 个性化 > 背景」选择纯色或留白较多的浅色壁纸。",
+        "在「设置 > 个性化 > 颜色」选择浅色模式，并挑选低饱和蓝色作为强调色。",
+        "隐藏任务栏搜索框和小组件，让任务栏图标保持居中；安装 QuickLook 与 Everything 后桌面几乎不需要放图标。"
+      ]
+    },
+    {
+      "id": "fluent-glass",
+      "name": "毛玻璃透明",
+      "tagline": "Win11 原生云母与亚克力材质，通透又有层次。",
+      "riskLevel": "safe",
+      "themeMode": "dark",
+      "accentHex": "#60CDFF",
+      "taskbarAlign": "center",
+      "taskbarStyle": "acrylic",
+      "showSearch": true,
+      "showWidgets": false,
+      "recommendedApps": [
+        "translucenttb",
+        "mica-for-everyone",
+        "fluentflyout",
+        "auto-dark-mode"
+      ],
+      "wallpaperHint": "深色抽象流体、蓝紫渐变或带光影层次的壁纸，能让毛玻璃效果更明显。",
+      "steps": [
+        "在「设置 > 个性化」开启深色模式，并换上一张深色渐变或抽象壁纸。",
+        "用 TranslucentTB 把任务栏设为亚克力或模糊效果，保留居中布局和搜索图标。",
+        "用 Mica For Everyone 给常用桌面程序标题栏启用云母/亚克力材质，再用 FluentFlyout 统一音量与媒体弹窗风格。"
+      ]
+    },
+    {
+      "id": "eye-care-office",
+      "name": "护眼办公",
+      "tagline": "暖色低对比 + 草绿强调色，长时间看文档更舒服。",
+      "riskLevel": "safe",
+      "themeMode": "light",
+      "accentHex": "#4F8A5B",
+      "taskbarAlign": "left",
+      "taskbarStyle": "solid",
+      "showSearch": true,
+      "showWidgets": false,
+      "recommendedApps": [
+        "auto-dark-mode",
+        "everything",
+        "flow-launcher",
+        "microsoft-powertoys"
+      ],
+      "wallpaperHint": "柔和的米色、淡绿或低饱和自然风景壁纸，避免刺眼的纯白背景。",
+      "steps": [
+        "在「设置 > 系统 > 显示」开启夜间模式，把色温调到眼睛舒服的暖色，并保持合适亮度。",
+        "在「设置 > 个性化」使用浅色主题和低饱和草绿色强调色，把任务栏图标设为靠左排列。",
+        "用 Auto Dark Mode 设置傍晚自动切换深色主题，并配合 Everything、Flow Launcher 和 PowerToys 提升文档处理效率。"
+      ]
+    },
+    {
+      "id": "cyber-neon",
+      "name": "赛博霓虹",
+      "tagline": "高饱和霓虹撞色 + 透明任务栏和动态壁纸，夜晚氛围拉满。",
+      "riskLevel": "moderate",
+      "themeMode": "dark",
+      "accentHex": "#FF2BD6",
+      "taskbarAlign": "center",
+      "taskbarStyle": "transparent",
+      "showSearch": false,
+      "showWidgets": false,
+      "recommendedApps": [
+        "translucenttb",
+        "lively-wallpaper",
+        "rainmeter",
+        "fluentflyout"
+      ],
+      "wallpaperHint": "赛博朋克城市夜景、霓虹雨夜或紫青撞色动态壁纸；注意动态壁纸会占用一些显卡和内存。",
+      "steps": [
+        "安装 Lively Wallpaper 并选择一段赛博风格动态壁纸，开启全屏应用时自动暂停。",
+        "用 TranslucentTB 把任务栏设为透明或模糊，并隐藏搜索框和小组件。",
+        "在「设置 > 个性化 > 颜色」选择深色模式和霓虹粉/青强调色；用 Rainmeter 放少量时间或硬件监控皮肤即可，不要堆满桌面。"
+      ]
+    },
+    {
+      "id": "macos-like",
+      "name": "类 macOS",
+      "tagline": "居中透明任务栏 + 动态壁纸，模拟 Mac 的简洁观感。",
+      "riskLevel": "moderate",
+      "themeMode": "dark",
+      "accentHex": "#0A84FF",
+      "taskbarAlign": "center",
+      "taskbarStyle": "transparent",
+      "showSearch": false,
+      "showWidgets": false,
+      "recommendedApps": [
+        "translucenttb",
+        "mica-for-everyone",
+        "windynamicdesktop",
+        "fluentflyout"
+      ],
+      "wallpaperHint": "macOS 风格沙丘、海湾或抽象渐变壁纸；WinDynamicDesktop 会自动随时间改变色调。",
+      "steps": [
+        "安装 WinDynamicDesktop 并选择动态壁纸主题，让它根据时间自动变化。",
+        "用 TranslucentTB 将任务栏设为透明并居中，隐藏搜索框和小组件。",
+        "用 Mica For Everyone 给常用程序标题栏加云母材质，再用 FluentFlyout 让音量弹窗更统一；如果某些程序显示异常，在 Mica 规则中单独排除即可。"
+      ]
+    },
+    {
+      "id": "anime-vibe",
+      "name": "二次元氛围",
+      "tagline": "粉彩强调色 + 模糊任务栏 + 动态壁纸，温柔又有活力。",
+      "riskLevel": "safe",
+      "themeMode": "auto",
+      "accentHex": "#FF8FB3",
+      "taskbarAlign": "center",
+      "taskbarStyle": "blur",
+      "showSearch": true,
+      "showWidgets": false,
+      "recommendedApps": [
+        "lively-wallpaper",
+        "translucenttb",
+        "rainmeter",
+        "twinkle-tray"
+      ],
+      "wallpaperHint": "清晰明亮的二次元插画或柔和粉彩风景，避免过于花哨导致找不到桌面图标。",
+      "steps": [
+        "安装 Lively Wallpaper 并挑选喜欢的插画或轻度动态壁纸，供电模式下效果最佳。",
+        "用 TranslucentTB 将任务栏设为模糊效果，任务栏图标居中，并选用粉彩色强调色。",
+        "用 Rainmeter 添加简洁的时间或天气皮肤；外接显示器可用 Twinkle Tray 随手调节亮度，保持整体观感柔和。"
+      ]
+    },
+    {
+      "id": "lume-liquid-glass",
+      "name": "液态玻璃 · 灵动桌面",
+      "tagline": "毛玻璃小组件 + 灵动岛 + 独立视频壁纸，打造会呼吸的液态玻璃桌面。",
+      "riskLevel": "moderate",
+      "themeMode": "dark",
+      "accentHex": "#7DD3FC",
+      "taskbarAlign": "center",
+      "taskbarStyle": "acrylic",
+      "showSearch": false,
+      "showWidgets": false,
+      "recommendedApps": [
+        "lume-desktop",
+        "translucenttb",
+        "fluentflyout"
+      ],
+      "wallpaperHint": "选择高对比光影、流体渐变或 4K 动态视频壁纸；Lume 使用 mpv 独立渲染桌面视频，会占用一定显卡和内存。",
+      "steps": [
+        "从 Lume Desktop 官方 GitHub 仓库下载安装，选择一张光影流体或视频壁纸作为独立动态壁纸，并开启全屏应用时自动暂停以节省显卡。",
+        "在 Lume 中启用液态玻璃风格桌面组件、Dock 和灵动岛，并开启 SMTC 音乐控制，让桌面时钟、天气和正在播放的歌曲统一呈现。",
+        "用 TranslucentTB 将任务栏设为亚克力或模糊并保持居中，隐藏系统搜索框和原生小组件；再用 FluentFlyout 统一音量与媒体弹窗风格。",
+        "液态玻璃相关个性化材质需要 Windows 11 25H2 及以上版本；WinKit 仅链接到官方仓库，不会捆绑或分发其 AGPL-3.0 源码。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://winkit.app/schemas/tweaks.schema.json",
+  "title": "WinKit Windows 11 Tweaks Database",
+  "description": "Data-driven, reversible tweak rules for Windows 11 (21H2/22H2/23H2/24H2/25H2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "os", "categories", "tweaks"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "os": {
+      "$ref": "#/$defs/osInfo"
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/category"
+      }
+    },
+    "tweaks": {
+      "type": "array",
+      "minItems": 35,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/tweak"
+      }
+    }
+  },
+  "$defs": {
+    "supportedBuild": {
+      "enum": [22000, 22621, 22631, 26100, 26200]
+    },
+    "osInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "supportedBuilds"],
+      "properties": {
+        "name": {
+          "const": "Windows 11"
+        },
+        "supportedBuilds": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["build", "release"],
+            "properties": {
+              "build": {
+                "$ref": "#/$defs/supportedBuild"
+              },
+              "release": {
+                "enum": ["21H2", "22H2", "23H2", "24H2", "25H2"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "categoryId": {
+      "enum": ["privacy", "explorer", "taskbar", "performance", "network", "storage", "input", "system"]
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/categoryId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 300
+        }
+      }
+    },
+    "tweak": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "detail",
+        "category",
+        "riskLevel",
+        "recommended",
+        "restartScope",
+        "minBuild",
+        "actions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "category": {
+          "$ref": "#/$defs/categoryId"
+        },
+        "riskLevel": {
+          "enum": ["safe", "moderate", "advanced"]
+        },
+        "recommended": {
+          "type": "boolean"
+        },
+        "restartScope": {
+          "enum": ["none", "explorer", "signout", "reboot"]
+        },
+        "minBuild": {
+          "$ref": "#/$defs/supportedBuild"
+        },
+        "maxBuild": {
+          "$ref": "#/$defs/supportedBuild"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/registryAction" },
+              { "$ref": "#/$defs/serviceAction" },
+              { "$ref": "#/$defs/appxRemoveAction" },
+              { "$ref": "#/$defs/powerSettingAction" },
+              { "$ref": "#/$defs/cmdHintAction" },
+              { "$ref": "#/$defs/guideUrlAction" }
+            ]
+          }
+        }
+      }
+    },
+    "registryAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "hive", "path", "name", "valueType", "value"],
+      "properties": {
+        "type": {
+          "const": "registry"
+        },
+        "hive": {
+          "enum": ["HKCU", "HKLM", "HKCR"]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\\\/].*$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "valueType": {
+          "enum": ["dword", "string", "expand_string", "multi_string"]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "serviceAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name", "startup"],
+      "properties": {
+        "type": {
+          "const": "service"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "maxLength": 128
+        },
+        "startup": {
+          "enum": ["automatic", "manual", "disabled"]
+        },
+        "stop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "appxRemoveAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "package"],
+      "properties": {
+        "type": {
+          "const": "appx_remove"
+        },
+        "package": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "maxLength": 200
+        },
+        "scope": {
+          "enum": ["current_user", "all_users"]
+        }
+      }
+    },
+    "powerSettingAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "setting", "value"],
+      "properties": {
+        "type": {
+          "const": "power_setting"
+        },
+        "setting": {
+          "enum": ["hibernate"]
+        },
+        "value": {
+          "enum": ["on", "reduced", "off"]
+        }
+      }
+    },
+    "cmdHintAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "label", "command", "requiresAdmin"],
+      "properties": {
+        "type": {
+          "const": "cmd_hint"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "command": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "requiresAdmin": {
+          "type": "boolean"
+        }
+      }
+    },
+    "guideUrlAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "label", "url"],
+      "properties": {
+        "type": {
+          "const": "guide_url"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

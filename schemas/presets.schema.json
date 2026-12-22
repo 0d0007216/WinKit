@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://winkit.app/schemas/presets.schema.json",
+  "title": "WinKit Optimization and Desktop Style Presets",
+  "description": "Three one-click optimization presets and seven desktop style presets for Windows 11.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "optimizationPresets", "desktopStyles"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "optimizationPresets": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/optimizationPreset"
+      }
+    },
+    "desktopStyles": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/desktopStyle"
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "riskLevel": {
+      "enum": ["safe", "moderate", "advanced"]
+    },
+    "optimizationPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "description",
+        "riskLevel",
+        "estimatedTime",
+        "tweakIds",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "enum": ["beginner-safe", "gamer-smooth", "office-focus"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "riskLevel": {
+          "$ref": "#/$defs/riskLevel"
+        },
+        "estimatedTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "tweakIds": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "desktopStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "riskLevel",
+        "themeMode",
+        "accentHex",
+        "taskbarAlign",
+        "taskbarStyle",
+        "showSearch",
+        "showWidgets",
+        "recommendedApps",
+        "wallpaperHint",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "enum": ["minimal-clean", "fluent-glass", "eye-care-office", "cyber-neon", "macos-like", "anime-vibe", "lume-liquid-glass"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "riskLevel": {
+          "$ref": "#/$defs/riskLevel"
+        },
+        "themeMode": {
+          "enum": ["light", "dark", "auto"]
+        },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "taskbarAlign": {
+          "enum": ["center", "left"]
+        },
+        "taskbarStyle": {
+          "enum": ["transparent", "acrylic", "blur", "solid"]
+        },
+        "showSearch": {
+          "type": "boolean"
+        },
+        "showWidgets": {
+          "type": "boolean"
+        },
+        "recommendedApps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        },
+        "wallpaperHint": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  }
+}

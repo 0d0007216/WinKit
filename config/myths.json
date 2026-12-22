@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "myths": [
+    {
+      "id": "manual-winsxs-delete",
+      "title": "手动删除 C:\\Windows\\WinSxS 文件夹",
+      "claim": "网传：WinSxS 里有几十 GB 的旧文件，直接删掉就能立刻腾出空间。",
+      "truth": "WinSxS 是 Windows 组件存储，里面大量文件是指向 System32 等位置的硬链接，并不是重复占用几十 GB；真正的旧版本要靠组件服务登记清理。",
+      "harm": "手动删除会破坏组件存储和硬链接，导致系统更新失败、Microsoft Store 应用无法修复、系统功能异常，严重时需要重装或重置系统，而且实际腾出的空间往往远小于传言。",
+      "saferAlternative": "用「设置 > 系统 > 存储 > 临时文件」或磁盘清理释放空间；需要深度清理时使用 WinKit 提供的 DISM StartComponentCleanup（不带 /ResetBase）。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "dism-resetbase-24h2",
+      "title": "在 24H2/25H2 上执行 DISM /ResetBase",
+      "claim": "网传：DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase 能清掉所有旧更新，最省空间。",
+      "truth": "ResetBase 会把当前所有已安装更新标记为永久，之后无法卸载最近的补丁；24H2/25H2 使用检查点累积更新，ResetBase 还会让更新回滚、修复和后续累积更新变得更脆弱。",
+      "harm": "一旦新补丁引发蓝屏、驱动或软件兼容问题，将无法直接卸载更新回退；部分设备还可能遇到更新无法安装或组件存储需要修复的问题。",
+      "saferAlternative": "只运行不带 ResetBase 的 DISM /Online /Cleanup-Image /StartComponentCleanup，或使用 Windows 自带的临时文件和存储感知清理，保留最近更新的卸载能力。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "disable-pagefile",
+      "title": "完全关闭虚拟内存（分页文件）",
+      "claim": "网传：内存有 16GB/32GB 就够用，把分页文件设为「无」游戏会更快，C 盘还能少占几十 GB。",
+      "truth": "分页文件 pagefile.sys 不只是「内存不够时才用」：Windows 需要它为提交内存、内存映射文件、崩溃转储和部分程序保留后备空间，很多游戏和专业软件即使物理内存充足也会申请较大的提交内存。",
+      "harm": "关闭后可能出现程序闪退、游戏报内存不足、系统卡死或蓝屏，并且失去蓝屏转储排错能力；对 SSD 寿命也未必有好处。",
+      "saferAlternative": "保持「自动管理所有驱动器的分页文件大小」；如果 C 盘很紧张，可把分页文件移到另一块健康硬盘（尤其是另一块 SSD），并继续保留系统管理的大小。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "disable-windows-update-forever",
+      "title": "永久彻底关闭 Windows Update",
+      "claim": "网传：关掉 Windows Update 服务、计划任务和更新策略，系统就永远不会卡顿、不会自动重启。",
+      "truth": "Windows 11 的更新包含安全补丁、驱动和关键修复，累积更新是持续打补丁的机制；彻底禁用会迅速累积高危漏洞，而且部分更新组件被破坏后很难恢复。",
+      "harm": "系统长期缺少安全补丁，容易受到病毒、勒索软件和网络攻击；日后想手动恢复更新时，可能因为服务或计划任务被删而报错，甚至需要修复安装或重置系统。",
+      "saferAlternative": "保持更新开启；用 WinKit 的「有人登录时禁止更新自动重启」避免工作中被打断，必要时在设置里使用「暂停更新」或设置活跃时间，并在方便时手动重启完成安装。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "remove-defender",
+      "title": "卸载或永久禁用 Microsoft Defender",
+      "claim": "网传：Defender 又卡又占内存，用工具删掉或用注册表 DisableAntiSpyware 关闭，电脑会更快。",
+      "truth": "Microsoft Defender 是 Windows 11 内置的实时安全防护，能拦截病毒、勒索软件和恶意脚本；篡改保护还会自动恢复被改动的安全设置，强行移除属于不受支持的操作。",
+      "harm": "系统暴露在恶意软件和勒索攻击下，没有实时防护和云信誉拦截；部分第三方杀毒软件也被移除后，电脑会处于完全裸奔状态，而且后续功能更新可能失败。",
+      "saferAlternative": "保留 Defender 实时保护；如果觉得扫描占用高，可在「Windows 安全中心」安排非工作时间扫描，或安装一款可信的第三方杀毒软件并让系统自动接管，而不是强删 Defender。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "registry-cleaners",
+      "title": "依赖注册表清理器「一键优化」",
+      "claim": "网传：注册表里全是无效项，用清理工具扫一遍就能提速 50%，还能根治卡顿。",
+      "truth": "Windows 注册表本身很小，少量无效键值对性能几乎没有影响；现代 Windows 11 的开机和运行速度主要受启动项、磁盘、内存、驱动和后台软件影响。",
+      "harm": "清理器容易把仍被程序调用的 COM 组件、卸载信息或授权缓存当作「无效项」删掉，导致软件打不开、右键菜单损坏、商店应用异常，甚至需要重装程序或系统。",
+      "saferAlternative": "想提速优先管理开机启动项、卸载不用的软件、保持驱动更新和留足磁盘空间；需要清理规则时使用 WinKit 这种逐条可逆、先快照再修改的方案，并在操作前备份注册表。",
+      "severity": "misleading"
+    },
+    {
+      "id": "platform-aoac-override",
+      "title": "强行设置 PlatformAoAcOverride=0 把睡眠改成 S3",
+      "claim": "网传：在注册表里强制 PlatformAoAcOverride=0，就能关掉 Modern Standby（现代待机），让笔记本睡眠不再发热、不掉电。",
+      "truth": "PlatformAoAcOverride 是底层电源调试开关，不是面向普通用户的优化项。很多新款笔记本只为现代待机（S0ix）设计，固件和驱动未必完整支持传统 S3；强行关闭会让系统在不支持的电源状态之间硬切。",
+      "harm": "可能出现无法睡眠、唤醒黑屏、合盖后异常耗电、蓝牙或 Wi-Fi 唤醒失败、风扇常转甚至蓝屏，而且不同 BIOS 版本表现不一致，排查起来非常麻烦。",
+      "saferAlternative": "先用 powercfg /sleepstudy 和 powercfg /energy 找出耗电原因，更新 BIOS、芯片组与显卡驱动，并检查「电源和电池 > 休眠」设置；现代待机问题优先联系笔记本厂商或使用官方电源方案。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "remove-store-vclibs",
+      "title": "卸载 Microsoft Store、VCLibs、UI.Xaml 等系统框架",
+      "claim": "网传：把 Microsoft Store、VCLibs、UI.Xaml、ShellExperienceHost 全删掉，系统最干净、最省内存。",
+      "truth": "Microsoft Store 负责应用安装与更新，VCLibs、UI.Xaml 是大量系统应用和第三方应用依赖的运行库，ShellExperienceHost 承担开始菜单、任务栏和通知等外壳界面；它们不是普通的预装广告软件。",
+      "harm": "删除后可能出现开始菜单或设置打不开、计算器/照片等应用闪退、无法安装或更新应用、通知失效，甚至桌面外壳反复崩溃；系统更新还可能因为组件缺失而无法重新安装，需要修复或重置。",
+      "saferAlternative": "保留商店和系统运行库；只想减少预装应用时，在 WinKit 应用目录中按需卸载单个普通应用，并保留可恢复记录，绝不批量移除系统框架。",
+      "severity": "dangerous"
+    },
+    {
+      "id": "ram-cleaners",
+      "title": "用「内存清理/加速球」强行释放内存",
+      "claim": "网传：内存占用超过 80% 就会卡，用内存清理工具把占用降下来，电脑立刻变快。",
+      "truth": "Windows 会主动把空闲内存用于缓存常用文件，让下一次打开更快，空闲内存不是浪费。清理工具强制腾出工作集后，程序再次运行还得从硬盘读回数据，反而更慢。",
+      "harm": "频繁清理会导致程序卡顿、游戏掉帧、后台服务异常，甚至增加 SSD 读写和耗电；一些来路不明的「加速球」还附带广告、弹窗和捆绑软件。",
+      "saferAlternative": "看任务管理器里的内存占用是否长期接近物理上限：如果是，关闭不用的后台应用、检查开机启动项或升级内存条；Windows 自带内存压缩和内存管理，不需要第三方清理器。",
+      "severity": "misleading"
+    },
+    {
+      "id": "move-users-profile",
+      "title": "把整个 C:\\Users 用户目录搬到其他盘",
+      "claim": "网传：在系统安装后把整个 C:\\Users 移动到 D 盘，再改注册表指向 D 盘，可以永久解决 C 盘空间不足。",
+      "truth": "用户配置文件路径被大量系统组件、注册表项、服务、Store 应用和备份工具硬编码引用；安装后整体迁移属于不受支持的操作，权限、ACL 和符号链接稍有偏差就会出问题。",
+      "harm": "容易导致无法登录、开始菜单和商店应用损坏、OneDrive 同步异常、Windows 更新失败，甚至系统无法启动；出问题后普通用户很难修复。",
+      "saferAlternative": "只移动「文档、下载、图片、视频、桌面」等个人文件夹：在对应文件夹属性 > 位置中更改路径，或在「设置 > 系统 > 存储 > 高级存储设置 > 保存新内容的地方」修改默认位置；保留 C:\\Users 本身不动。",
+      "severity": "dangerous"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://winkit.app/schemas/myths.schema.json",
+  "title": "WinKit Windows Optimization Myths",
+  "description": "Common destructive or misleading Windows optimization myths and their safer alternatives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "myths"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "myths": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/myth"
+      }
+    }
+  },
+  "$defs": {
+    "myth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "claim", "truth", "harm", "saferAlternative", "severity"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600
+        },
+        "truth": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 1000
+        },
+        "harm": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 1000
+        },
+        "saferAlternative": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000
+        },
+        "severity": {
+          "enum": ["dangerous", "misleading"]
+        }
+      }
+    }
+  }
+}
