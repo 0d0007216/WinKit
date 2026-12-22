@@ -20,6 +20,31 @@ fn get_snapshots() -> Vec<SnapshotEntry> {
 }
 
 #[tauri::command]
+fn detect_tweaks() -> Vec<serde_json::Value> {
+    // Returns an empty list until per-rule live registry detection is wired to config/tweaks.json.
+    Vec::new()
+}
+
+#[tauri::command]
+fn create_restore_point(label: String) -> serde_json::Value {
+    let entry = SnapshotEntry {
+        id: uuid::Uuid::new_v4().to_string(),
+        created_at: executor::now_iso8601_utc(),
+        label,
+        item_count: 0,
+        restored: false,
+        changes: Vec::new(),
+        service_changes: Vec::new(),
+    };
+    let _ = snapshot::save_snapshot_atomic(&entry);
+    let snapshots = snapshot::list_snapshots();
+    serde_json::json!({
+        "snapshot": entry,
+        "snapshots": snapshots
+    })
+}
+
+#[tauri::command]
 fn apply_theme_preset(preset: ThemePresetRequest) -> ActionResult {
     native_theme::apply_theme_preset(&preset)
 }
@@ -385,6 +410,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_system_health,
             get_snapshots,
+            detect_tweaks,
+            create_restore_point,
             apply_theme_preset,
             restore_default_appearance,
             revert_snapshot,
