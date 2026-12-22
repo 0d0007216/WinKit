@@ -27,6 +27,17 @@ import {
   createMockSeedState,
   describeAppearance,
 } from '../data/mockData';
+import {
+  REAL_APP_ITEMS,
+  REAL_TWEAK_DEFINITIONS,
+  buildDetectTweaksPayload,
+  buildThemePresetPayload,
+  buildTweakPlanPayload,
+  mapBackendSnapshot,
+  resolveWingetId,
+  type BackendActionResult,
+  type BackendSnapshotEntry,
+} from './configAdapter';
 import { appearanceEquals, clone, delay, uid } from './utils';
 
 /* ------------------------------------------------------------------ */
@@ -283,12 +294,16 @@ function matchPresetId(appearance: AppearanceConfig): string | null {
 /* ------------------------------------------------------------------ */
 
 async function invokeDetectTweaks(): Promise<TweakDetection[]> {
-  const raw = await invoke<unknown>('detect_tweaks');
+  const rules = buildDetectTweaksPayload();
+  const raw = await invoke<unknown>('detect_tweaks', { rules });
   if (!Array.isArray(raw)) return [];
   return raw
     .map((entry, index): TweakDetection => {
       const row = (entry ?? {}) as Record<string, unknown>;
-      const id = typeof row.id === 'string' ? row.id : (TWEAK_DEFINITIONS[index]?.id ?? '');
+      const id =
+        typeof row.id === 'string'
+          ? row.id
+          : (REAL_TWEAK_DEFINITIONS[index]?.id ?? TWEAK_DEFINITIONS[index]?.id ?? '');
       const blockReason =
         typeof row.blockReason === 'string'
           ? row.blockReason
@@ -306,8 +321,15 @@ async function invokeDetectTweaks(): Promise<TweakDetection[]> {
 }
 
 async function invokeGetSnapshots(): Promise<Snapshot[]> {
-  const raw = await invoke<Snapshot[]>('get_snapshots');
-  return Array.isArray(raw) ? sortSnapshots(raw) : [];
+  const raw = await invoke<Array<BackendSnapshotEntry | Snapshot>>('get_snapshots');
+  if (!Array.isArray(raw)) return [];
+  const mapped = raw.map((entry) => {
+    if ('label' in entry && 'itemCount' in entry) {
+      return mapBackendSnapshot(entry as BackendSnapshotEntry);
+    }
+    return entry as Snapshot;
+  });
+  return sortSnapshots(mapped);
 }
 
 async function invokeAppearanceState(): Promise<AppearanceState> {
@@ -337,7 +359,8 @@ export async function getSystemHealth(): Promise<SystemHealth> {
 
 export function mergeTweaks(detections: TweakDetection[]): TweakView[] {
   const byId = new Map(detections.map((detection) => [detection.id, detection]));
-  return TWEAK_DEFINITIONS.map((definition) => {
+  const definitions = isTauriRuntime() ? REAL_TWEAK_DEFINITIONS : TWEAK_DEFINITIONS;
+  return definitions.map((definition) => {
     const detection = byId.get(definition.id);
     return {
       ...definition,
@@ -355,8 +378,6 @@ export async function detectTweaks(): Promise<TweakDetection[]> {
   return buildDetections(getState());
 }
 
-type ApplyPlanRaw = Partial<ApplyPlanResult> & Partial<Snapshot>;
-
 export async function applyTweakPlan(
   tweakIds: string[],
   options: ApplyPlanOptions = {},
@@ -364,19 +385,41 @@ export async function applyTweakPlan(
   const source: SnapshotSource = options.source ?? 'optimize';
 
   if (isTauriRuntime()) {
-    const raw = await invoke<ApplyPlanRaw>('apply_tweak_plan', {
-      tweakIds,
-      source,
-      title: options.title ?? null,
-    });
-    const snapshot = raw.snapshot ?? (typeof raw.id === 'string' ? (raw as Snapshot) : null);
-    if (!snapshot) {
-      throw new Error('系统没有返回有效的快照信息，已中止本次优化。');
+    const label = options.title ?? defaultSnapshotTitle(source, tweakIds);
+    const { plan, includedIds, skippedIds } = buildTweakPlanPayload(tweakIds, { label });
+    if (plan.items.length === 0) {
+      throw new Error(
+        skippedIds.length > 0
+          ? '所选优化项属于引导类或暂不支持自动写入的项目，请查看卡片说明手动操作。'
+          : '没有找到可执行的优化项。',
+      );
     }
+
+    const result = await invoke<BackendActionResult>('apply_tweak_plan', { plan });
+    if (!result?.ok) {
+      throw new Error(result?.message || '应用优化计划失败。');
+    }
+
     const [snapshots, detections] = await Promise.all([
-      raw.snapshots ? Promise.resolve(sortSnapshots(raw.snapshots)) : invokeGetSnapshots(),
-      raw.detections ? Promise.resolve(raw.detections) : invokeDetectTweaks(),
+      invokeGetSnapshots(),
+      invokeDetectTweaks(),
     ]);
+    const matched = result.snapshotId
+      ? snapshots.find((item) => item.id === result.snapshotId)
+      : snapshots[0];
+    const snapshot: Snapshot = matched
+      ? { ...matched, source, tweakIds: includedIds }
+      : {
+          id: result.snapshotId ?? uid('snap'),
+          title: label,
+          createdAt: new Date().toISOString(),
+          source,
+          kind: 'tweaks',
+          items: [],
+          tweakIds: includedIds,
+          reverted: false,
+          revertedAt: null,
+        };
     return { snapshot, detections, snapshots };
   }
 
@@ -524,7 +567,10 @@ export async function revertSnapshot(snapshotId: string): Promise<RevertResult> 
       };
     }
     if (target.kind === 'appearance') {
-      await invoke('restore_default_appearance');
+      const result = await invoke<BackendActionResult>('restore_default_appearance');
+      if (result && result.ok === false) {
+        throw new Error(result.message || '恢复默认外观失败。');
+      }
       const [snapshots, detections] = await Promise.all([invokeGetSnapshots(), invokeDetectTweaks()]);
       return {
         snapshotId,
@@ -535,7 +581,10 @@ export async function revertSnapshot(snapshotId: string): Promise<RevertResult> 
         appliedPresetId: null,
       };
     }
-    await invoke('revert_snapshot', { snapshotId });
+    const result = await invoke<BackendActionResult>('revert_snapshot', { snapshotId });
+    if (result && result.ok === false) {
+      throw new Error(result.message || '回滚快照失败。');
+    }
     const [snapshots, detections] = await Promise.all([invokeGetSnapshots(), invokeDetectTweaks()]);
     return {
       snapshotId,
@@ -616,13 +665,20 @@ export async function createRestorePoint(
   options: CreateRestorePointOptions = {},
 ): Promise<RestorePointResult> {
   if (isTauriRuntime()) {
-    const raw = await invoke<{ snapshot?: Snapshot; snapshots?: Snapshot[] } & Partial<Snapshot>>(
-      'create_restore_point',
-      { label },
-    );
-    const snapshot = raw.snapshot ?? (typeof raw.id === 'string' ? (raw as Snapshot) : null);
-    if (!snapshot) throw new Error('系统没有返回还原点信息。');
-    const snapshots = raw.snapshots ? sortSnapshots(raw.snapshots) : await invokeGetSnapshots();
+    const raw = await invoke<{
+      snapshot?: BackendSnapshotEntry | Snapshot;
+      snapshots?: Array<BackendSnapshotEntry | Snapshot>;
+    } & Partial<BackendSnapshotEntry & Snapshot>>('create_restore_point', { label });
+    const rawSnap = raw.snapshot ?? (typeof raw.id === 'string' ? raw : null);
+    if (!rawSnap) throw new Error('系统没有返回还原点信息。');
+    const normalize = (entry: BackendSnapshotEntry | Snapshot | Partial<BackendSnapshotEntry & Snapshot>): Snapshot =>
+      'label' in entry && 'itemCount' in entry
+        ? mapBackendSnapshot(entry as BackendSnapshotEntry)
+        : (entry as Snapshot);
+    const snapshot = normalize(rawSnap);
+    const snapshots = Array.isArray(raw.snapshots)
+      ? sortSnapshots(raw.snapshots.map(normalize))
+      : await invokeGetSnapshots();
     return { snapshot, snapshots };
   }
 
@@ -666,22 +722,31 @@ export async function applyThemePreset(
   options: ThemeApplyOptions = {},
 ): Promise<AppearanceApplyResult> {
   if (isTauriRuntime()) {
-    const raw = await invoke<{
-      snapshot?: Snapshot;
-      appearance?: AppearanceConfig;
-      appliedPresetId?: string;
-      snapshots?: Snapshot[];
-    }>('apply_theme_preset', { presetId, appearance });
-    const snapshots = raw.snapshots ? sortSnapshots(raw.snapshots) : await invokeGetSnapshots();
-    const snapshot =
-      raw.snapshot ??
-      snapshots.find((item) => item.kind === 'appearance' && !item.reverted) ??
-      null;
-    if (!snapshot) throw new Error('系统没有返回桌面风格的快照信息。');
+    const preset = buildThemePresetPayload(presetId, appearance);
+    const result = await invoke<BackendActionResult>('apply_theme_preset', { preset });
+    if (result && result.ok === false) {
+      throw new Error(result.message || '应用桌面风格失败。');
+    }
+    const snapshots = await invokeGetSnapshots();
+    const presetName =
+      options.presetName ??
+      (presetId === 'custom' ? '自定义风格' : (STYLE_PRESET_MAP[presetId]?.name ?? '自定义风格'));
+    const snapshot: Snapshot = {
+      id: result?.snapshotId ?? uid('snap'),
+      title: `桌面风格 · ${presetName}`,
+      createdAt: new Date().toISOString(),
+      source: 'beautify',
+      kind: 'appearance',
+      items: describeAppearance(appearance),
+      tweakIds: [],
+      reverted: false,
+      revertedAt: null,
+      appearance: clone(appearance),
+    };
     return {
       snapshot,
-      appearance: raw.appearance ?? appearance,
-      appliedPresetId: raw.appliedPresetId ?? presetId,
+      appearance: clone(appearance),
+      appliedPresetId: presetId,
       snapshots,
     };
   }
@@ -742,7 +807,10 @@ export async function restoreDefaultAppearance(
   onProgress?: ThemeProgressHandler,
 ): Promise<RestoreAppearanceResult> {
   if (isTauriRuntime()) {
-    await invoke('restore_default_appearance', {});
+    const result = await invoke<BackendActionResult>('restore_default_appearance');
+    if (result && result.ok === false) {
+      throw new Error(result.message || '恢复默认外观失败。');
+    }
     const snapshots = await invokeGetSnapshots();
     return { snapshot: null, appearance: null, appliedPresetId: null, snapshots };
   }
@@ -810,7 +878,7 @@ function markTauriAppInstalled(appId: string): void {
 
 export async function getAppsCatalog(): Promise<AppsCatalog> {
   if (isTauriRuntime()) {
-    return { apps: clone(APPS_CATALOG), installedIds: loadTauriInstalledApps() };
+    return { apps: clone(REAL_APP_ITEMS), installedIds: loadTauriInstalledApps() };
   }
   const state = getState();
   return { apps: clone(APPS_CATALOG), installedIds: [...state.installedAppIds] };
@@ -820,15 +888,31 @@ export async function installWingetApp(
   appId: string,
   onProgress?: (progress: InstallProgress) => void,
 ): Promise<InstallResult> {
-  const app = APPS_CATALOG.find((item) => item.id === appId);
-  if (!app) throw new Error('没有在精选清单里找到这款应用。');
+  const realWingetId = resolveWingetId(appId);
+  const app =
+    REAL_APP_ITEMS.find((item) => item.id === appId) ??
+    APPS_CATALOG.find((item) => item.id === appId);
+  if (!app && !realWingetId) {
+    throw new Error('没有在精选清单里找到这款应用。');
+  }
 
   if (isTauriRuntime()) {
+    const wingetId = realWingetId ?? app?.wingetId ?? '';
+    if (!wingetId) {
+      throw new Error(`「${app?.name ?? appId}」暂未提供 Winget 包 ID，请通过官方链接下载。`);
+    }
     onProgress?.({ appId, percent: 6, stage: '正在连接 Winget 源…' });
-    await invoke('install_winget_app', { appId });
+    const result = await invoke<BackendActionResult>('install_winget_app', { wingetId });
+    if (result && result.ok === false) {
+      throw new Error(result.message || `Winget 安装 ${wingetId} 失败。`);
+    }
     markTauriAppInstalled(appId);
     onProgress?.({ appId, percent: 100, stage: '安装完成' });
     return { appId, installed: true };
+  }
+
+  if (!app) {
+    throw new Error('没有在精选清单里找到这款应用。');
   }
 
   const state = getState();
