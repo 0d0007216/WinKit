@@ -118,3 +118,24 @@ pub struct ActionResult {
     pub snapshot_id: Option<String>,
     pub restart_scope: Option<String>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TweakDetectRule {
+    pub id: String,
+    #[serde(default)]
+    pub min_build: Option<u32>,
+    #[serde(default)]
+    pub max_build: Option<u32>,
+    #[serde(default)]
+    pub items: Vec<TweakAction>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct TweakDetectionResult {
+    pub id: String,
+    pub applied: bool,
+    pub supported: bool,
+    pub block_reason: Option<String>,
+}

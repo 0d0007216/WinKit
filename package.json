@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "validate:config": "node scripts/validate-config.mjs",
+    "test": "node --test scripts/test-config-adapter.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

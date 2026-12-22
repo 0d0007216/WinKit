@@ -4,7 +4,10 @@ pub mod native_theme;
 pub mod snapshot;
 pub mod sysinfo_win11;
 
-use models::{ActionResult, SnapshotEntry, SystemHealth, ThemePresetRequest, TweakPlan};
+use models::{
+    ActionResult, SnapshotEntry, SystemHealth, ThemePresetRequest, TweakAction, TweakDetectRule,
+    TweakDetectionResult, TweakPlan,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,9 +23,123 @@ fn get_snapshots() -> Vec<SnapshotEntry> {
 }
 
 #[tauri::command]
-fn detect_tweaks() -> Vec<serde_json::Value> {
-    // Returns an empty list until per-rule live registry detection is wired to config/tweaks.json.
-    Vec::new()
+fn detect_tweaks(rules: Option<Vec<TweakDetectRule>>) -> Vec<TweakDetectionResult> {
+    let Some(rule_list) = rules else {
+        return Vec::new();
+    };
+    let health = sysinfo_win11::collect_system_health();
+    evaluate_detect_rules(&rule_list, health.os_build, check_action_applied)
+}
+
+fn evaluate_detect_rules<F>(
+    rules: &[TweakDetectRule],
+    current_build: u32,
+    mut check_applied: F,
+) -> Vec<TweakDetectionResult>
+where
+    F: FnMut(&TweakAction) -> Option<bool>,
+{
+    rules
+        .iter()
+        .map(|rule| {
+            if let Some(min_build) = rule.min_build {
+                if current_build > 0 && current_build < min_build {
+                    return TweakDetectionResult {
+                        id: rule.id.clone(),
+                        applied: false,
+                        supported: false,
+                        block_reason: Some(format!("需要 Windows 11 Build {min_build} 或更高版本")),
+                    };
+                }
+            }
+            if let Some(max_build) = rule.max_build {
+                if current_build > 0 && current_build > max_build {
+                    return TweakDetectionResult {
+                        id: rule.id.clone(),
+                        applied: false,
+                        supported: false,
+                        block_reason: Some(format!("仅适用于 Windows 11 Build {max_build} 及更早版本")),
+                    };
+                }
+            }
+
+            if rule.items.is_empty() {
+                return TweakDetectionResult {
+                    id: rule.id.clone(),
+                    applied: false,
+                    supported: true,
+                    block_reason: None,
+                };
+            }
+
+            let mut checked_any = false;
+            let mut all_applied = true;
+            for item in &rule.items {
+                match check_applied(item) {
+                    Some(true) => {
+                        checked_any = true;
+                    }
+                    Some(false) => {
+                        checked_any = true;
+                        all_applied = false;
+                        break;
+                    }
+                    None => {}
+                }
+            }
+
+            TweakDetectionResult {
+                id: rule.id.clone(),
+                applied: checked_any && all_applied,
+                supported: true,
+                block_reason: None,
+            }
+        })
+        .collect()
+}
+
+#[cfg(target_os = "windows")]
+fn check_action_applied(action: &TweakAction) -> Option<bool> {
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ};
+    use winreg::RegKey;
+
+    match action {
+        TweakAction::Registry(spec) => {
+            let root = match spec.hive.trim().to_ascii_uppercase().as_str() {
+                "HKCU" | "HKEY_CURRENT_USER" => RegKey::predef(HKEY_CURRENT_USER),
+                "HKLM" | "HKEY_LOCAL_MACHINE" => RegKey::predef(HKEY_LOCAL_MACHINE),
+                _ => return None,
+            };
+            let key = root.open_subkey_with_flags(&spec.path, KEY_READ).ok()?;
+            match spec.value_type.trim().to_ascii_lowercase().as_str() {
+                "dword" => {
+                    let expected = spec.value.as_u64().or_else(|| {
+                        spec.value.as_str().and_then(|s| {
+                            if let Some(hex) = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
+                                u64::from_str_radix(hex, 16).ok()
+                            } else {
+                                s.parse::<u64>().ok()
+                            }
+                        })
+                    })? as u32;
+                    let actual: u32 = key.get_value(&spec.name).ok()?;
+                    Some(actual == expected)
+                }
+                "string" | "expand_string" => {
+                    let expected = spec.value.as_str()?;
+                    let actual: String = key.get_value(&spec.name).ok()?;
+                    Some(actual == expected)
+                }
+                _ => None,
+            }
+        }
+        TweakAction::Service(_) => None,
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn check_action_applied(_action: &TweakAction) -> Option<bool> {
+    None
 }
 
 #[tauri::command]
@@ -424,7 +541,11 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::is_valid_winget_id;
+    use super::{evaluate_detect_rules, is_valid_winget_id, quote_windows_arg};
+    use crate::models::{
+        RegistryActionSpec, ServiceActionSpec, ThemePresetRequest, TweakAction, TweakDetectRule,
+        TweakPlan,
+    };
 
     #[test]
     fn winget_id_accepts_expected_packages() {
@@ -456,5 +577,110 @@ mod tests {
         ] {
             assert!(!is_valid_winget_id(id), "{id:?} should be rejected");
         }
+    }
+
+    #[test]
+    fn quote_windows_arg_handles_spaces_and_quotes() {
+        assert_eq!(quote_windows_arg(""), "\"\"");
+        assert_eq!(quote_windows_arg("--apply"), "--apply");
+        assert_eq!(
+            quote_windows_arg(r"C:\Program Files\WinKit\plan.json"),
+            "\"C:\\Program Files\\WinKit\\plan.json\""
+        );
+        assert_eq!(quote_windows_arg("say \"hi\""), "\"say \\\"hi\\\"\"");
+    }
+
+    #[test]
+    fn evaluate_detect_rules_respects_build_bounds_and_checks() {
+        let reg_action = TweakAction::Registry(RegistryActionSpec {
+            hive: "HKCU".to_string(),
+            path: r"Software\Example".to_string(),
+            name: "Flag".to_string(),
+            value_type: "dword".to_string(),
+            value: serde_json::json!(1),
+        });
+        let rules = vec![
+            TweakDetectRule {
+                id: "too-new".to_string(),
+                min_build: Some(26100),
+                max_build: None,
+                items: vec![reg_action.clone()],
+            },
+            TweakDetectRule {
+                id: "too-old".to_string(),
+                min_build: None,
+                max_build: Some(22000),
+                items: vec![reg_action.clone()],
+            },
+            TweakDetectRule {
+                id: "applied-rule".to_string(),
+                min_build: Some(22000),
+                max_build: None,
+                items: vec![reg_action.clone()],
+            },
+            TweakDetectRule {
+                id: "guide-only".to_string(),
+                min_build: None,
+                max_build: None,
+                items: Vec::new(),
+            },
+        ];
+
+        let results = evaluate_detect_rules(&rules, 22631, |action| match action {
+            TweakAction::Registry(_) => Some(true),
+            TweakAction::Service(_) => None,
+        });
+
+        assert_eq!(results.len(), 4);
+        assert!(!results[0].supported);
+        assert!(results[0].block_reason.is_some());
+        assert!(!results[1].supported);
+        assert!(results[2].supported);
+        assert!(results[2].applied);
+        assert!(results[3].supported);
+        assert!(!results[3].applied);
+    }
+
+    #[test]
+    fn tweak_plan_and_theme_preset_deserialize_camel_case_payloads() {
+        let plan_json = r#"{
+            "snapshotId": "snap-1",
+            "label": "小白安心优化",
+            "createRestorePoint": true,
+            "items": [
+                {
+                    "hive": "HKLM",
+                    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+                    "name": "DisableWindowsConsumerFeatures",
+                    "valueType": "dword",
+                    "value": 1
+                },
+                {
+                    "name": "DiagTrack",
+                    "startType": "disabled"
+                }
+            ]
+        }"#;
+        let plan: TweakPlan = serde_json::from_str(plan_json).expect("plan should parse");
+        assert_eq!(plan.snapshot_id, "snap-1");
+        assert!(plan.create_restore_point);
+        assert_eq!(plan.items.len(), 2);
+        assert!(matches!(plan.items[1], TweakAction::Service(ServiceActionSpec { .. })));
+
+        let preset_json = r##"{
+            "id": "lume-liquid-glass",
+            "themeMode": "dark",
+            "accentHex": "#8B6FE8",
+            "taskbarAlign": "center",
+            "showSearch": false,
+            "showWidgets": true
+        }"##;
+        let preset: ThemePresetRequest =
+            serde_json::from_str(preset_json).expect("preset should parse");
+        assert_eq!(preset.id, "lume-liquid-glass");
+        assert_eq!(preset.theme_mode, "dark");
+        assert_eq!(preset.accent_hex.as_deref(), Some("#8B6FE8"));
+        assert!(!preset.show_search);
+        assert!(preset.show_widgets);
     }
 }

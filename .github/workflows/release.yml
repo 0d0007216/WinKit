@@ -47,14 +47,21 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'WinKit ${{ github.ref_name }}'
           releaseBody: |
-            WinKit ${{ github.ref_name }} — Windows 11 (21H2–25H2) 优化、纯净装机与桌面美化工具。
+            WinKit ${{ github.ref_name }} — 面向 Windows 11（21H2–25H2）的一站式优化、Winget 装机与桌面美化工具。
 
-            本次发布包含：
-            - MSI 安装包（Windows Installer）
-            - NSIS 安装包（`-setup.exe`）
-            - 免安装独立可执行文件（plain binary）
+            本次发布亮点：
+            - 免管理员新机体检（版本、高刷屏、内存频率、磁盘、激活状态与电池健康度）
+            - 54 条纯 Win11 优化规则（含 24H2/25H2 Recall / Copilot / 防预装回潮适配）
+            - 写前原子快照与一键回滚（按需提权）
+            - 30 款精选纯净应用（Winget 安全调用）、3 套优化预设与 7 套桌面风格预设
+            - 10 条避坑辟谣与 `autounattend.xml` 生成器
 
-            校验信息与更新说明将在发布后补充；遇到问题请提交 Issue。
+            安装包说明：
+            - `-setup.exe`：NSIS 安装包（推荐普通用户）
+            - `.msi`：Windows Installer 标准安装包
+            - 独立可执行文件：免安装直接运行
+
+            完整说明请查看仓库根目录的 `RELEASE_NOTES.md` 与 `CHANGELOG.md`；遇到问题欢迎提交 Issue。
           releaseDraft: true
           prerelease: false
           args: '--bundles msi,nsis'
