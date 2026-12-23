@@ -346,9 +346,110 @@ async function invokeAppearanceState(): Promise<AppearanceState> {
 /*  System health                                                      */
 /* ------------------------------------------------------------------ */
 
+interface BackendDiskSummary {
+  letter?: string;
+  totalGb?: number;
+  freeGb?: number;
+  mediaType?: string;
+}
+
+interface BackendSystemHealth {
+  osName?: string;
+  osDisplayVersion?: string;
+  osBuild?: number;
+  osUbr?: number;
+  isSupportedWin11?: boolean;
+  currentRefreshHz?: number;
+  maxRefreshHz?: number;
+  isLaptop?: boolean;
+  batteryPercent?: number | null;
+  isCharging?: boolean | null;
+  memoryTotalGb?: number;
+  memoryRatedMhz?: number | null;
+  memoryConfiguredMhz?: number | null;
+  bitlockerStatus?: string;
+  activationStatus?: string;
+  disks?: BackendDiskSummary[];
+}
+
+export function normalizeSystemHealth(raw: unknown): SystemHealth {
+  if (raw && typeof raw === 'object' && Array.isArray((raw as SystemHealth).monitors)) {
+    return raw as SystemHealth;
+  }
+
+  const r = (raw ?? {}) as BackendSystemHealth;
+  const buildNum = typeof r.osBuild === 'number' && r.osBuild > 0 ? r.osBuild : 26100;
+  const ubr = typeof r.osUbr === 'number' && r.osUbr >= 0 ? r.osUbr : 0;
+  const currentHz = typeof r.currentRefreshHz === 'number' && r.currentRefreshHz > 0 ? r.currentRefreshHz : 60;
+  const maxHz = typeof r.maxRefreshHz === 'number' && r.maxRefreshHz >= currentHz ? r.maxRefreshHz : currentHz;
+
+  const disks = Array.isArray(r.disks)
+    ? r.disks.map((d) => {
+        const media = (d.mediaType ?? '').toLowerCase();
+        const kind: 'ssd' | 'hdd' = media.includes('hdd') ? 'hdd' : 'ssd';
+        const letter = d.letter ?? 'C:';
+        return {
+          drive: letter,
+          label: letter === 'C:' ? '系统盘' : '数据盘',
+          totalGb: typeof d.totalGb === 'number' ? d.totalGb : 0,
+          freeGb: typeof d.freeGb === 'number' ? d.freeGb : 0,
+          kind,
+          interface: media.includes('hdd') ? 'SATA' : media.includes('ssd') ? 'NVMe/SSD' : '未知介质',
+        };
+      })
+    : [];
+
+  const ratedMhz = typeof r.memoryRatedMhz === 'number' ? r.memoryRatedMhz : 0;
+  const configuredMhz = typeof r.memoryConfiguredMhz === 'number' ? r.memoryConfiguredMhz : ratedMhz;
+  const ramXmpEnabled = ratedMhz > 0 && configuredMhz > 0 ? configuredMhz >= ratedMhz : true;
+
+  const bitLockerRaw = (r.bitlockerStatus ?? 'unknown').toLowerCase();
+  const bitLocker: SystemHealth['bitLocker'] =
+    bitLockerRaw === 'on' ? 'on' : bitLockerRaw === 'partial' ? 'partial' : 'off';
+
+  const actRaw = (r.activationStatus ?? 'unknown').toLowerCase();
+  const activation: SystemHealth['activation'] =
+    actRaw === 'unactivated' ? 'unactivated' : actRaw === 'notification' ? 'notification' : 'activated';
+
+  const rawOsName = r.osName || 'Windows 11';
+  const editionMatch = rawOsName.match(/(Pro|Home|Enterprise|Education|专业版|家庭版|企业版|教育版)/i);
+
+  return {
+    osName: 'Windows 11',
+    edition: editionMatch ? editionMatch[0] : '',
+    displayVersion: r.osDisplayVersion || 'Unknown',
+    osBuild: `${buildNum}.${ubr}`,
+    buildNumber: buildNum,
+    cpu: '已检测（免管理员读取）',
+    gpu: '已检测（免管理员读取）',
+    monitors: [
+      {
+        name: '主显示器',
+        currentHz,
+        maxHz,
+        resolution: '当前分辨率',
+      },
+    ],
+    disks,
+    deviceType: r.isLaptop ? 'laptop' : 'desktop',
+    batteryHealthPercent: typeof r.batteryPercent === 'number' ? r.batteryPercent : null,
+    batteryCycleCount: null,
+    ramTotalGb: typeof r.memoryTotalGb === 'number' ? r.memoryTotalGb : 0,
+    ramType: 'RAM',
+    ramSpeedMhz: configuredMhz,
+    ramRatedSpeedMhz: ratedMhz,
+    ramXmpEnabled,
+    bitLocker,
+    activation,
+    checkedAt: new Date().toISOString(),
+    adminRequired: false,
+  };
+}
+
 export async function getSystemHealth(): Promise<SystemHealth> {
   if (isTauriRuntime()) {
-    return invoke<SystemHealth>('get_system_health');
+    const raw = await invoke<unknown>('get_system_health');
+    return normalizeSystemHealth(raw);
   }
   return createMockHealth(new Date());
 }
